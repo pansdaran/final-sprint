@@ -27,7 +27,23 @@
 html, body { height: 100%; overflow: hidden; }
 body { background: var(--sfondo); color: var(--testo); font: 400 17px/1.4 Barlow, system-ui, sans-serif; }
 
-#app { height: var(--altezza); max-width: 560px; margin: 0 auto; }
+#app { height: var(--altezza); max-width: 560px; margin: 0 auto; position: relative; }
+
+.audio {
+  position: absolute;
+  z-index: 2;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  background: transparent;
+  color: var(--testo);
+  opacity: .75;
+}
+.audio svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.audio .muto, .audio.spento .onde { display: none; }
+.audio.spento .muto { display: inline; }
 
 .schermata {
   height: 100%;
@@ -101,7 +117,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 
 /* ---- Gara ---- */
 #gara { gap: 8px; }
-.tabellone { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.tabellone { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-right: 32px; }
 .tabellone small { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 .tabellone strong { font-size: 2rem; line-height: 1; }
 
@@ -150,6 +166,17 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 .tastiera .tabellone small { display: none; }
 .tastiera .tabellone strong { font-size: 1.5rem; }
 .tastiera .domanda { font-size: 1.02rem; }
+
+@media (max-width: 359px) { .tabellone small { letter-spacing: .02em; font-size: .68rem; } }
+
+/* Telefono in orizzontale: pista a sinistra, domanda o cartellino a destra. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #app:has(#gara:not([hidden])) { max-width: 960px; }
+  #gara { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 45%); grid-template-rows: auto minmax(0, 1fr); column-gap: 12px; }
+  .tabellone { grid-column: 1 / -1; padding-right: 40px; }
+  .pannello { grid-column: 2; align-self: center; width: 100%; min-height: 0; max-height: 100%; overflow-y: auto; }
+  .cartellino-punti { font-size: 2.4rem; }
+}
 
 /* ---- Risultato ---- */
 #risultato { gap: 10px; }

@@ -1,6 +1,6 @@
 // Flusso delle schermate. Regole e punteggio stanno in punteggio.js.
 (function () {
-  const { DATI, NOTI, Punteggio, Pista } = window;
+  const { DATI, NOTI, Punteggio, Pista, Suoni } = window;
   const $ = (id) => document.getElementById(id);
   const totale = DATI.domande.length;
 
@@ -20,6 +20,21 @@
     const { width, height } = voce.contentRect;
     if (width && height) pista.orienta(width > height * 1.25 && window.innerWidth >= 700);
   }).observe($("campo"));
+  // ---- Audio ----
+  function mostraAudio() {
+    $("audio").setAttribute("aria-label", Suoni.attivo ? "Disattiva audio" : "Attiva audio");
+    $("audio").classList.toggle("spento", !Suoni.attivo);
+  }
+  $("audio").addEventListener("pointerdown", (e) => e.preventDefault()); // la tastiera resta aperta
+  $("audio").addEventListener("click", () => {
+    Suoni.imposta(!Suoni.attivo);
+    Suoni.sblocca();
+    mostraAudio();
+  });
+  mostraAudio();
+  for (const evento of ["click", "submit"]) document.addEventListener(evento, Suoni.sblocca, true);
+  let ultimoTic = 0;
+
   // Un tocco sulla pista salta l'animazione in corso.
   $("campo").addEventListener("click", () => pista.salta());
 
@@ -98,7 +113,11 @@
     const resto = millisecondi / (DATI.secondiPerRisposta * 1000);
     $("timer-riempimento").style.transform = `scaleX(${resto})`;
     $("timer-riempimento").style.background = colore(resto);
-    $("timer-secondi").textContent = Math.ceil(millisecondi / 1000);
+    const secondi = Math.ceil(millisecondi / 1000);
+    $("timer-secondi").textContent = secondi;
+    // Ticchettio negli ultimi cinque secondi.
+    if (secondi && secondi <= 5 && secondi !== ultimoTic) Suoni.suona("tic");
+    ultimoTic = secondi;
     if (!millisecondi) scaduto();
   }
 
@@ -125,6 +144,7 @@
   });
 
   function riprova(messaggio) {
+    Suoni.suona("riprova");
     $("avviso").textContent = messaggio;
     $("risposta").value = "";
     $("risposta").focus();
@@ -157,6 +177,7 @@
     aggiornaTabellone();
 
     pista.andatura("normale");
+    Suoni.suona(risposta.punti ? "punti" : "zero", risposta.punti);
     if (ultimoGiro()) {
       // La posizione finale si scopre solo sul traguardo.
       $("riquadro-posizione").style.visibility = "hidden";
@@ -178,8 +199,11 @@
     fase = "volata";
     const questa = corsa;
     cartellino({ punti: "volata", titolo: "🔔 Ultimo giro!", valore: "Volata!", bottone: "Salta" });
+    Suoni.suona("campana");
+    Suoni.suona("volata");
     await pista.volata(partita.posizioneFinale);
     if (questa !== corsa) return;
+    Suoni.suona("foto");
     fase = "foto";
     $("lampo").classList.remove("scatta");
     void $("lampo").offsetWidth; // fa ripartire l'animazione
@@ -267,7 +291,8 @@
   if (window.visualViewport) {
     const adatta = () => {
       document.documentElement.style.setProperty("--altezza", `${window.visualViewport.height}px`);
-      document.body.classList.toggle("tastiera", window.visualViewport.height < 500);
+      // Solo in verticale: in orizzontale lo schermo è basso anche senza tastiera.
+      document.body.classList.toggle("tastiera", window.visualViewport.height < 500 && window.innerWidth < 500);
       window.scrollTo(0, 0);
     };
     window.visualViewport.addEventListener("resize", adatta);

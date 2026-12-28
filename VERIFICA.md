@@ -51,4 +51,4 @@ La Vuelta Femenina), con Wikidata come secondo controllo.
   2025 e 2026 non sono su Wikidata: confermate sul sito della Milano-Sanremo.
 - Femminile Vuelta: Madrid Challenge (2015–2019), Challenge by La Vuelta (2020–2022),
   La Vuelta Femenina (dal 2023).
-- Le fasce di D6 e D7 sono una proposta, **da confermare**.
+- Fasce di D6 e D7 confermate dall'autore.
