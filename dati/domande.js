@@ -1,0 +1,227 @@
+// Final Sprint: domande, risposte e fasce. Si può modificare a mano.
+//
+// - risposte: i numeri sono i punti (50 Rarissima ... 5 Comoda). Per cambiare
+//   fascia basta spostare un nome da una riga all'altra.
+// - I corridori si scrivono "Nome Cognome": il cognome è tutto ciò che segue
+//   la prima parola ("Mathieu van der Poel" -> "van der Poel").
+// - Lo stesso corridore va scritto in modo identico in tutte le domande.
+// - alias: altri modi di scrivere un nome che vanno accettati.
+// Dopo una modifica: node --test
+(function (root) {
+  const DATI = {
+    secondiPerRisposta: 20,
+    // Link del gioco da aggiungere al testo condiviso (vuoto = nessun link).
+    indirizzo: "https://pansdaran.github.io/final-sprint/",
+    domande: [
+      {
+        id: "d1",
+        breve: "Giro d'Italia",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice del Giro d'Italia",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Gino Bartali", "Eddy Merckx", "Marco Pantani",
+            "Vincenzo Nibali", "Tadej Pogačar", "Jonas Vingegaard",
+            "Elisa Longo Borghini"
+          ],
+          10: [
+            "Alfredo Binda", "Jacques Anquetil", "Felice Gimondi", "Bernard Hinault",
+            "Francesco Moser", "Giuseppe Saronni", "Miguel Indurain", "Ivan Basso",
+            "Alberto Contador", "Chris Froome", "Primož Roglič", "Simon Yates",
+            "Marianne Vos", "Annemiek van Vleuten", "Demi Vollering"
+          ],
+          20: [
+            "Costante Girardengo", "Fiorenzo Magni", "Stephen Roche", "Laurent Fignon",
+            "Gianni Bugno", "Stefano Garzelli", "Gilberto Simoni", "Paolo Savoldelli",
+            "Damiano Cunego", "Danilo Di Luca", "Michele Scarponi", "Nairo Quintana",
+            "Tom Dumoulin", "Richard Carapaz", "Tao Geoghegan Hart", "Egan Bernal",
+            "Jai Hindley", "Maria Canins", "Fabiana Luperini", "Anna van der Breggen"
+          ],
+          35: [
+            "Luigi Ganna", "Learco Guerra", "Hugo Koblet", "Charly Gaul",
+            "Gastone Nencini", "Ercole Baldini", "Franco Balmamion", "Vittorio Adorni",
+            "Gianni Motta", "Giovanni Battaglin", "Roberto Visentini",
+            "Andrew Hampsten", "Franco Chioccioli", "Evgenij Berzin", "Tony Rominger",
+            "Pavel Tonkov", "Ivan Gotti", "Denis Menchov", "Ryder Hesjedal",
+            "Michela Fanini", "Joane Somarriba", "Nicole Cooke", "Edita Pučinskaitė",
+            "Mara Abbott"
+          ],
+          50: [
+            "Carlo Galetti", "Carlo Oriani", "Alfonso Calzolari", "Gaetano Belloni",
+            "Giovanni Brunero", "Giuseppe Enrici", "Luigi Marchisio",
+            "Francesco Camusso", "Antonio Pesenti", "Vasco Bergamaschi",
+            "Giovanni Valetti", "Carlo Clerici", "Arnaldo Pambianco",
+            "Gösta Pettersson", "Fausto Bertoglio", "Michel Pollentier",
+            "Johan De Muynck", "Roberta Bonanomi", "Catherine Marsal", "Lenka Ilavská",
+            "Nicole Brändli", "Svetlana Bubnenkova", "Claudia Häusler",
+            "Megan Guarnier"
+          ],
+        }
+      },
+      {
+        id: "d2",
+        breve: "Italiani al Tour",
+        tipo: "corridore",
+        testo: "Nomina un italiano o un'italiana che ha vinto il Tour de France",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Marco Pantani"
+          ],
+          10: [
+            "Gino Bartali", "Vincenzo Nibali"
+          ],
+          20: [
+            "Felice Gimondi"
+          ],
+          35: [
+            "Ottavio Bottecchia", "Maria Canins"
+          ],
+          50: [
+            "Gastone Nencini", "Fabiana Luperini"
+          ],
+        }
+      },
+      {
+        id: "d3",
+        breve: "Parigi-Roubaix",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice della Parigi-Roubaix",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Eddy Merckx", "Francesco Moser", "Tom Boonen",
+            "Fabian Cancellara", "Peter Sagan", "Mathieu van der Poel",
+            "Wout van Aert"
+          ],
+          10: [
+            "Felice Gimondi", "Roger De Vlaeminck", "Bernard Hinault",
+            "Franco Ballerini", "Johan Museeuw", "Andrea Tafi", "Philippe Gilbert",
+            "Sonny Colbrelli", "Elisa Longo Borghini"
+          ],
+          20: [
+            "Louison Bobet", "Rik Van Looy", "Sean Kelly", "Marc Madiot",
+            "Gilbert Duclos-Lassalle", "Andrei Tchmil", "Peter Van Petegem",
+            "Stuart O'Grady", "Johan Vansummeren", "Niki Terpstra", "John Degenkolb",
+            "Mathew Hayman", "Greg Van Avermaet", "Dylan van Baarle", "Lotte Kopecky",
+            "Pauline Ferrand-Prévot"
+          ],
+          35: [
+            "Maurice Garin", "Octave Lapize", "Henri Pélissier", "Serse Coppi",
+            "Rik Van Steenbergen", "Antonio Bevilacqua", "Peter Post", "Jan Janssen",
+            "Walter Godefroot", "Jan Raas", "Hennie Kuiper", "Eric Vanderaerden",
+            "Eddy Planckaert", "Frédéric Guesdon", "Servais Knaven",
+            "Magnus Bäckstedt", "Elizabeth Deignan", "Franziska Koch"
+          ],
+          50: [
+            "Josef Fischer", "Albert Champion", "Émile Bouhours", "Lucien Lesna",
+            "Hippolyte Aucouturier", "Louis Trousselier", "Henri Cornet",
+            "Georges Passerieu", "Cyrille Van Hauwaert", "Charles Crupelandt",
+            "François Faber", "Paul Deman", "Albert Dejonghe", "Heiri Suter",
+            "Jules Van Hevel", "Félix Sellier", "Julien Delbecque", "Georges Ronsse",
+            "André Leducq", "Charles Meunier", "Julien Vervaecke", "Gaston Rebry",
+            "Romain Gijssels", "Sylvère Maes", "Georges Speicher", "Jules Rossi",
+            "Lucien Storme", "Émile Masson", "Marcel Kint", "Maurice Desimpelaere",
+            "Paul Maye", "Georges Claes", "André Mahé", "Germain Derycke",
+            "Raymond Impanis", "Jean Forestier", "Fred De Bruyne", "Léon Van Daele",
+            "Noël Foré", "Pino Cerami", "Emile Daems", "Roger Rosiers", "Marc Demeyer",
+            "Dirk Demol", "Jean-Marie Wampers", "Alison Jackson"
+          ],
+        }
+      },
+      {
+        id: "d4",
+        breve: "Italiani ai Mondiali",
+        tipo: "corridore",
+        testo: "Nomina un italiano o un'italiana che ha vinto il Mondiale su strada",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Francesco Moser", "Mario Cipollini", "Paolo Bettini"
+          ],
+          10: [
+            "Felice Gimondi", "Giuseppe Saronni", "Gianni Bugno", "Alessandro Ballan",
+            "Elisa Balsamo"
+          ],
+          20: [
+            "Alfredo Binda", "Vittorio Adorni", "Moreno Argentin",
+            "Maurizio Fondriest", "Giorgia Bronzini"
+          ],
+          35: [
+            "Ercole Baldini", "Marino Basso", "Marta Bastianelli", "Tatiana Guderzo"
+          ],
+          50: [
+            "Learco Guerra", "Alessandra Cappellotto"
+          ],
+        }
+      },
+      {
+        id: "d5",
+        breve: "Partenze del Giro",
+        tipo: "citta",
+        testo: "Nomina una città estera che ha ospitato la partenza della prima tappa del Giro d'Italia (maschile o femminile)",
+        risposte: {
+          5: [
+            "Amsterdam", "Gerusalemme", "Budapest"
+          ],
+          10: [
+            "San Marino", "Atene", "Belfast", "Durazzo"
+          ],
+          20: [
+            "Monte Carlo", "Città del Vaticano", "Nizza", "Apeldoorn"
+          ],
+          35: [
+            "Groningen", "Herning", "Nessebar"
+          ],
+          50: [
+            "Verviers", "Seraing", "Lubiana"
+          ],
+        }
+      },
+    ],
+
+    alias: {
+      "Chris Froome": ["Christopher Froome"],
+      "Eddy Merckx": ["Merks", "Mercks", "Merx", "Eddy Merx"],
+      "Evgenij Berzin": ["Eugeni Berzin", "Evgeni Berzin"],
+      "Denis Menchov": ["Menshov", "Men'šov", "Mensov"],
+      "Tao Geoghegan Hart": ["Geoghegan", "Tao Hart"],
+      "Svetlana Bubnenkova": ["Stolbova", "Svetlana Stolbova"],
+      "Claudia Häusler": ["Lichtenberg", "Claudia Lichtenberg", "Haeusler"],
+      "Nicole Brändli": ["Braendli"],
+      "Magnus Bäckstedt": ["Baeckstedt"],
+      "Elizabeth Deignan": ["Armitstead", "Lizzie Deignan", "Lizzie Armitstead", "Elizabeth Armitstead"],
+      "Cyrille Van Hauwaert": ["Van Hauwert"],
+      "Gilbert Duclos-Lassalle": ["Duclos"],
+      "Andrei Tchmil": ["Cmil", "Andrej Cmil", "Andrei Tschmil"],
+      "Gösta Pettersson": ["Peterson", "Petterson"],
+      "Pauline Ferrand-Prévot": ["Ferrand"],
+      "Johan De Muynck": ["Demuynck"],
+      "Alfonso Calzolari": ["Fonso Calzolari"],
+      "San Marino": ["Città di San Marino", "Repubblica di San Marino"],
+      "Durazzo": ["Durres", "Durrës"],
+      "Monte Carlo": ["Monaco", "Principato di Monaco"],
+      "Città del Vaticano": ["Vaticano", "Il Vaticano"],
+      "Nizza": ["Nice"],
+      "Atene": ["Athina", "Athens"],
+      "Gerusalemme": ["Jerusalem"],
+      "Groningen": ["Groninga"],
+      "Nessebar": ["Nesebar", "Nesebăr"],
+      "Lubiana": ["Ljubljana"],
+    },
+
+    // Risposta con una nazione alla domanda sulle città: "Serve una città".
+    // (San Marino e Monaco valgono come città e sono tra le risposte.)
+    nazioni: [
+      "Italia", "Albania", "Austria", "Belgio", "Bulgaria", "Cipro",
+      "Croazia", "Danimarca", "Francia", "Germania", "Grecia", "Inghilterra",
+      "Irlanda", "Irlanda del Nord", "Israele", "Jugoslavia", "Lussemburgo", "Olanda",
+      "Paesi Bassi", "Gran Bretagna", "Regno Unito", "Repubblica Ceca", "Scozia", "Slovacchia",
+      "Slovenia", "Spagna", "Svizzera", "Turchia", "Ungheria", "Polonia",
+      "Portogallo", "Norvegia", "Svezia", "Finlandia", "Romania", "Serbia",
+      "Montenegro", "Bosnia", "Malta", "Andorra", "Liechtenstein", "Russia",
+      "Qatar", "Emirati Arabi", "Giappone", "Stati Uniti", "America", "Canada",
+      "Australia", "Argentina", "Colombia",
+    ]
+  };
+
+  if (typeof module !== "undefined") module.exports = DATI;
+  else root.DATI = DATI;
+})(this);

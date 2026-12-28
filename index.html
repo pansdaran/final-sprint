@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2B1230">
+  <title>Final Sprint</title>
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <main id="app">
+    <section id="partenza" class="schermata centrata">
+      <h1 class="titolo">Final<br>Sprint</h1>
+      <p class="sottotitolo">The Cycling Quiz</p>
+      <div class="maglie" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <form id="modulo-partenza">
+        <label for="nickname">Il tuo nickname</label>
+        <input id="nickname" type="text" maxlength="20" autocomplete="off" enterkeyhint="go">
+        <button type="submit">In pista</button>
+      </form>
+    </section>
+
+    <section id="regole" class="schermata centrata" hidden>
+      <h2>Le regole</h2>
+      <ul>
+        <li><span id="regole-giri"></span> sul ciclismo su strada. Rispondi con un nome: basta il cognome.</li>
+        <li>Più la risposta è rara, più vale: da <b>5</b> a <b>50</b> punti.</li>
+        <li>Hai <b id="regole-secondi"></b> secondi per giro.</li>
+        <li><b>Ogni corridore si può usare una sola volta</b> in tutta la partita.</li>
+        <li>Se un cognome è di più corridori vale il più famoso: per l'altro scrivi anche il nome.</li>
+      </ul>
+      <p id="regole-prova" class="nota" hidden></p>
+      <button id="via" type="button">Via!</button>
+    </section>
+
+    <section id="gara" class="schermata" hidden>
+      <header class="tabellone">
+        <div><small>Giro</small><strong id="giro"></strong></div>
+        <div><small>Punti</small><strong id="punti" class="giallo"></strong></div>
+        <div id="riquadro-posizione"><small>Al momento</small><strong id="posizione"></strong></div>
+      </header>
+
+      <div class="campo">
+        <svg class="pista" viewBox="0 0 200 320" aria-hidden="true">
+          <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#D9913D" stroke-width="48"/>
+          <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#FFF4E0" stroke-opacity=".35" stroke-width="1.5"/>
+          <rect x="56" y="56" width="88" height="208" rx="44" fill="#3D1C44"/>
+          <path d="M144 190h48" stroke="#FFF4E0" stroke-width="6"/>
+          <path d="M144 190h48" stroke="#2B1230" stroke-width="6" stroke-dasharray="6 6"/>
+        </svg>
+
+        <div id="cartellino" class="cartellino" role="status" hidden>
+          <p id="cartellino-fascia" class="cartellino-fascia"></p>
+          <p id="cartellino-punti" class="cartellino-punti"></p>
+          <p id="cartellino-nome"></p>
+          <button id="avanti" type="button"></button>
+        </div>
+      </div>
+
+      <div id="pannello" class="pannello">
+        <p id="domanda" class="domanda"></p>
+        <div class="timer">
+          <div class="timer-barra"><i id="timer-riempimento"></i></div>
+          <span id="timer-secondi"></span>
+        </div>
+        <form id="modulo-risposta">
+          <input id="risposta" type="text" aria-label="La tua risposta" placeholder="La tua risposta"
+                 autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send">
+          <button id="sprint" type="submit">Sprint!</button>
+        </form>
+        <p id="avviso" class="avviso" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="risultato" class="schermata centrata" hidden>
+      <p id="esito-nome" class="nota"></p>
+      <h2 id="esito-posto" class="titolo"></h2>
+      <p id="esito-punti" class="esito-punti"></p>
+      <ol id="riepilogo"></ol>
+      <button id="condividi" type="button">Condividi</button>
+      <p id="condividi-stato" class="nota" role="status"></p>
+      <pre id="condividi-testo" hidden></pre>
+      <button id="rigioca" type="button" class="secondario">Rigioca</button>
+    </section>
+  </main>
+
+  <script src="dati/domande.js"></script>
+  <script src="dati/corridori-noti.js"></script>
+  <script src="js/riconoscimento.js"></script>
+  <script src="js/punteggio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

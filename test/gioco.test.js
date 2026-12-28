@@ -1,0 +1,153 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const DATI = require("../dati/domande.js");
+const NOTI = require("../dati/corridori-noti.js");
+const { creaRiconoscitore } = require("../js/riconoscimento.js");
+const P = require("../js/punteggio.js");
+
+const riconosci = creaRiconoscitore(DATI, NOTI);
+
+function accetta(id, casi) {
+  for (const [testo, nome, punti] of casi) {
+    assert.deepEqual(riconosci(id, testo), { nome, punti }, `${id}: "${testo}"`);
+  }
+}
+function rifiuta(id, testi) {
+  for (const testo of testi) assert.equal(riconosci(id, testo), null, `${id}: "${testo}"`);
+}
+
+test("maiuscole, accenti, apostrofi, spazi e trattini", () => {
+  accetta("d1", [
+    ["  fausto   COPPI ", "Fausto Coppi", 5],
+    ["pogacar", "Tadej Pogačar", 5],
+    ["Roglic", "Primož Roglič", 10],
+    ["van der breggen", "Anna van der Breggen", 20],
+    ["Coppi Fausto", "Fausto Coppi", 5],
+    ["F. Coppi", "Fausto Coppi", 5],
+  ]);
+  accetta("d3", [
+    ["ogrady", "Stuart O'Grady", 20],
+    ["O’Grady", "Stuart O'Grady", 20],
+    ["duclos lassalle", "Gilbert Duclos-Lassalle", 20],
+    ["devlaeminck", "Roger De Vlaeminck", 10],
+    ["Backstedt", "Magnus Bäckstedt", 35],
+    ["vanderpoel", "Mathieu van der Poel", 5],
+  ]);
+});
+
+test("cognome ambiguo: vale il più famoso, l'altro vuole il nome", () => {
+  accetta("d3", [
+    ["Coppi", "Fausto Coppi", 5],
+    ["Serse Coppi", "Serse Coppi", 35],
+    ["S. Coppi", "Serse Coppi", 35],
+    ["serze coppi", "Serse Coppi", 35],
+  ]);
+  accetta("d1", [["Basso", "Ivan Basso", 10]]);
+  accetta("d4", [["Basso", "Marino Basso", 35]]);
+  rifiuta("d1", ["Marino Basso"]);
+});
+
+test("piccoli refusi e varianti del nome", () => {
+  accetta("d1", [
+    ["Merks", "Eddy Merckx", 5],
+    ["Bartaly", "Gino Bartali", 5],
+    ["Vingegard", "Jonas Vingegaard", 5],
+    ["indurin", "Miguel Indurain", 10],
+    ["Longo Borgini", "Elisa Longo Borghini", 5],
+    ["Stolbova", "Svetlana Bubnenkova", 50],
+    ["Lichtenberg", "Claudia Häusler", 50],
+  ]);
+  accetta("d3", [
+    ["Cancelara", "Fabian Cancellara", 5],
+    ["Lizzie Armitstead", "Elizabeth Deignan", 35],
+  ]);
+});
+
+test("corridori diversi non si confondono", () => {
+  rifiuta("d1", ["Magne", "Bartoli", "Pantano", "Bernard", "Adam Yates", "Antonio Nibali", "Fausto", "Sergio Coppi"]);
+  rifiuta("d3", ["Jo Planckaert", "Eric Planckaert", "Romain Maes", "Francis Pélissier"]);
+  rifiuta("d2", ["Moser", "Anquetil", "asdfgh", "?!"]);
+  rifiuta("d4", ["Ganna"]);
+});
+
+test("nessun corridore noto fuori elenco prende punti con il nome completo", () => {
+  for (const d of DATI.domande.filter((d) => d.tipo === "corridore")) {
+    const inElenco = new Set(Object.values(d.risposte).flat());
+    const alias = new Set([...inElenco].flatMap((n) => DATI.alias[n] || []));
+    for (const nome of NOTI) {
+      if (!inElenco.has(nome) && !alias.has(nome)) assert.equal(riconosci(d.id, nome), null, `${d.id}: ${nome}`);
+    }
+  }
+});
+
+test("città e nazioni", () => {
+  accetta("d5", [
+    ["amsterdam", "Amsterdam", 5],
+    ["Durres", "Durazzo", 10],
+    ["montecarlo", "Monte Carlo", 20],
+    ["Monaco", "Monte Carlo", 20],
+    ["San Marino", "San Marino", 10],
+    ["vaticano", "Città del Vaticano", 20],
+    ["Gerusaleme", "Gerusalemme", 5],
+    ["Ljubljana", "Lubiana", 50],
+  ]);
+  for (const nazione of ["Olanda", "paesi bassi", "Ungheria", "Ungeria", "Israele", "Francia"]) {
+    assert.deepEqual(riconosci("d5", nazione), { serveCitta: true }, nazione);
+  }
+  rifiuta("d5", ["Torino", "Parigi", "Lione", "Liegi", "Liège"]);
+});
+
+test("ogni risposta scritta per intero dà i suoi punti", () => {
+  for (const d of DATI.domande) {
+    for (const [punti, nomi] of Object.entries(d.risposte)) {
+      for (const nome of nomi) accetta(d.id, [[nome, nome, Number(punti)]]);
+    }
+  }
+});
+
+test("integrità del file dati", () => {
+  const nomi = new Set();
+  for (const d of DATI.domande) {
+    const elenco = Object.values(d.risposte).flat();
+    assert.equal(new Set(elenco).size, elenco.length, `doppioni in ${d.id}`);
+    assert.ok(d.risposte[50].length, `${d.id} senza risposte da 50`);
+    for (const punti of Object.keys(d.risposte)) assert.ok(P.fascia(Number(punti)), `${d.id}: fascia ${punti}`);
+    elenco.forEach((n) => nomi.add(n));
+  }
+  for (const nome of Object.keys(DATI.alias)) assert.ok(nomi.has(nome), `alias di un nome assente: ${nome}`);
+});
+
+test("soglie finali e posizione provvisoria", () => {
+  for (const [punti, posizione] of [[350, 1], [230, 1], [229, 2], [165, 2], [164, 3], [105, 3], [60, 4], [25, 5], [24, 6], [0, 6]]) {
+    assert.equal(P.piazzamentoFinale(punti), posizione, `${punti} punti`);
+  }
+  assert.equal(P.piazzamentoProvvisorio(0, 0), null);
+  assert.equal(P.piazzamentoProvvisorio(100, 3), 1);
+  assert.equal(P.piazzamentoProvvisorio(0, 1), 6);
+});
+
+test("partita: nomi non ripetibili e nuovi tentativi", () => {
+  const partita = P.creaPartita(DATI, NOTI);
+  assert.equal(partita.posizioneProvvisoria, null);
+  assert.equal(partita.rispondi("d1", "  ").esito, "vuota");
+  assert.equal(partita.rispondi("d1", "Coppi").punti, 5);
+  assert.throws(() => partita.rispondi("d1", "Bartali"));
+
+  assert.equal(partita.rispondi("d2", "Fausto Coppi").esito, "gia_usato");
+  assert.equal(partita.rispondi("d2", "Coppi").esito, "gia_usato");
+  assert.equal(partita.rispondi("d2", "Bottecchia").fascia.nome, "Rara");
+
+  assert.equal(partita.rispondi("d3", "Serse Coppi").punti, 35); // persona diversa da Fausto
+  assert.equal(partita.rispondi("d4", "Pippo").esito, "non_valida");
+  assert.equal(partita.rispondi("d5", "Olanda").esito, "serve_citta");
+  assert.equal(partita.tempoScaduto("d5").fascia.posizione, 6);
+
+  assert.equal(partita.punti, 75);
+  assert.equal(partita.risposte.length, 5);
+  assert.equal(partita.posizioneProvvisoria, 3);
+});
+
+test("testo di condivisione senza risposte", () => {
+  const risposte = [10, 20, 35, 10, 50, 20, 35].map((punti) => ({ punti, nome: "segreto" }));
+  assert.equal(P.testoCondivisione(180, risposte), "Final Sprint: 2° posto, 180 punti 🚴\n🟨🟧🟥🟨🟪🟧🟥");
+});
