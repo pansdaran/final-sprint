@@ -1,8 +1,8 @@
 # Final Sprint: The Cycling Quiz
 
-Fasi 1 e 2: dati di D1–D5, riconoscimento, punteggio e flusso completo delle schermate.
+Fasi 1 e 2: dati, riconoscimento, punteggio e flusso completo delle schermate.
 Fase 3: pista con ciclisti, rimescolamento, motoretta e volata con fotofinish.
-Mancano D6 e D7 (4), audio e rifiniture (5).
+Fase 4: D6 (Milano-Sanremo) e D7 (Vuelta). Mancano audio e rifiniture (5).
 
 Online: https://pansdaran.github.io/final-sprint/
 

@@ -1,4 +1,4 @@
-# Verifica degli elenchi D1–D5
+# Verifica degli elenchi
 
 Controllo del 28 dicembre 2026.
 
@@ -37,3 +37,18 @@ Controllo del 28 dicembre 2026.
   edizioni femminili 1989–1999, che non hanno una pagina propria.
 
 Le fasce restano quelle del documento.
+
+## D6 e D7 (28 dicembre 2026)
+Fonti: albi d'oro di Wikipedia in italiano (Milano-Sanremo, Sanremo Women, Vuelta a España,
+La Vuelta Femenina), con Wikidata come secondo controllo.
+
+| Domanda | Esito |
+|---|---|
+| D6 Milano-Sanremo | Completo: 94 vincitori e vincitrici. |
+| D7 Vuelta | Completo: 71 vincitori e vincitrici. |
+
+- Femminile Sanremo: "Primavera Rosa" (1999–2005) e Sanremo Women (2025, 2026). Le edizioni
+  2025 e 2026 non sono su Wikidata: confermate sul sito della Milano-Sanremo.
+- Femminile Vuelta: Madrid Challenge (2015–2019), Challenge by La Vuelta (2020–2022),
+  La Vuelta Femenina (dal 2023).
+- Le fasce di D6 e D7 sono una proposta, **da confermare**.

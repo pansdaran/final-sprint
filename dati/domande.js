@@ -175,9 +175,101 @@
           ],
         }
       },
+      {
+        id: "d6",
+        breve: "Milano-Sanremo",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice della Milano-Sanremo",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Gino Bartali", "Eddy Merckx", "Tadej Pogačar",
+            "Mathieu van der Poel", "Vincenzo Nibali", "Wout van Aert",
+            "Mario Cipollini"
+          ],
+          10: [
+            "Costante Girardengo", "Felice Gimondi", "Francesco Moser",
+            "Giuseppe Saronni", "Gianni Bugno", "Claudio Chiappucci", "Erik Zabel",
+            "Paolo Bettini", "Fabian Cancellara", "Mark Cavendish", "Óscar Freire",
+            "Alessandro Petacchi", "Julian Alaphilippe"
+          ],
+          20: [
+            "Alfredo Binda", "Louison Bobet", "Rik Van Looy", "Raymond Poulidor",
+            "Roger De Vlaeminck", "Sean Kelly", "Laurent Fignon", "Maurizio Fondriest",
+            "Laurent Jalabert", "Filippo Pozzato", "John Degenkolb",
+            "Alexander Kristoff", "Arnaud Démare", "Jasper Stuyven", "Matej Mohorič",
+            "Jasper Philipsen", "Michał Kwiatkowski",
+            "Lotte Kopecky"
+          ],
+          35: [
+            "Lucien Petit-Breton", "Luigi Ganna", "Henri Pélissier", "Gaetano Belloni",
+            "Learco Guerra", "Giuseppe Olmo", "Rik Van Steenbergen", "Miguel Poblet",
+            "Tom Simpson", "Rudi Altig", "Michele Dancelli", "Jan Raas",
+            "Pierino Gavazzi", "Hennie Kuiper", "Giorgio Furlan", "Gabriele Colombo",
+            "Andrei Tchmil", "Matthew Goss", "Simon Gerrans", "Gerald Ciolek",
+            "Lorena Wiebes"
+          ],
+          50: [
+            "Cyrille Van Hauwaert", "Eugène Christophe", "Gustave Garrigou",
+            "Odile Defraye", "Ugo Agostoni", "Ezio Corlaita", "Angelo Gremo",
+            "Giovanni Brunero", "Pietro Linari", "Pietro Chesi", "Michele Mara",
+            "Alfredo Bovet", "Jef Demuysere", "Angelo Varetto", "Cesare Del Cancia",
+            "Pierino Favalli", "Adolfo Leoni", "Cino Cinelli", "Loretto Petrucci",
+            "Germain Derycke", "Fred De Bruyne", "René Privat", "Emile Daems",
+            "Joseph Groussard", "Arie den Hartog", "Alfons De Wolf", "Marc Gomez",
+            "Erich Mächler", "Sara Felloni", "Diana Žiliūtė", "Susanne Ljungskog",
+            "Mirjam Melchers", "Zul'fija Zabirova", "Trixi Worrack"
+          ],
+        }
+      },
+      {
+        id: "d7",
+        breve: "Vuelta a España",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice della Vuelta a España",
+        risposte: {
+          5: [
+            "Alberto Contador", "Primož Roglič", "Chris Froome", "Vincenzo Nibali",
+            "Eddy Merckx", "Jonas Vingegaard", "Remco Evenepoel"
+          ],
+          10: [
+            "Bernard Hinault", "Jacques Anquetil", "Felice Gimondi", "Fabio Aru",
+            "Alejandro Valverde", "Roberto Heras", "Nairo Quintana", "Simon Yates",
+            "Sepp Kuss", "Enric Mas", "Demi Vollering", "Annemiek van Vleuten"
+          ],
+          20: [
+            "Giovanni Battaglin", "Raymond Poulidor", "Luis Ocaña", "Freddy Maertens",
+            "Joop Zoetemelk", "Pedro Delgado", "Sean Kelly", "Tony Rominger",
+            "Laurent Jalabert", "Alex Zülle", "Jan Ullrich", "Abraham Olano",
+            "Denis Menchov", "Aleksandr Vinokurov", "Chris Horner"
+          ],
+          35: [
+            "Jean Stablinski", "Rudi Altig", "Jan Janssen", "Roger Pingeon",
+            "José Manuel Fuente", "Luis Herrera", "Marino Lejarreta",
+            "Marco Giovannetti", "Angelo Conterno", "Ellen van Dijk", "Lisa Brennauer"
+          ],
+          50: [
+            "Gustaaf Deloor", "Julián Berrendero", "Delio Rodríguez",
+            "Dalmacio Langarica", "Edward Van Dijck", "Bernardo Ruiz",
+            "Emilio Rodríguez", "Jean Dotto", "Jesús Loroño", "Antonio Suárez",
+            "Frans De Mulder", "Angelino Soler", "Rolf Wolfshohl", "Francisco Gabica",
+            "Ferdinand Bracke", "Agustín Tamames", "José Pesarrodona",
+            "Faustino Rupérez", "Éric Caritoux", "Álvaro Pino", "Melchor Mauri",
+            "Ángel Casero", "Aitor González", "Shelley Olds", "Jolien D'Hoore",
+            "Paula Blasi"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "José Manuel Fuente": ["Fuente"],
+      "Luis Herrera": ["Lucho Herrera"],
+      "Erich Mächler": ["Maechler"],
+      "Zul'fija Zabirova": ["Zulfiya Zabirova", "Zulfia Zabirova"],
+      "Aleksandr Vinokurov": ["Vinokourov", "Alexandre Vinokourov"],
+      "Arie den Hartog": ["Hartog"],
+      "Gustaaf Deloor": ["Gustave Deloor"],
+      "Alex Zülle": ["Zuelle"],
       "Chris Froome": ["Christopher Froome"],
       "Eddy Merckx": ["Merks", "Mercks", "Merx", "Eddy Merx"],
       "Evgenij Berzin": ["Eugeni Berzin", "Evgeni Berzin"],
