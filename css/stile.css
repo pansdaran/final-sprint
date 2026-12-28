@@ -105,29 +105,27 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 .tabellone small { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 .tabellone strong { font-size: 2rem; line-height: 1; }
 
-.campo { flex: 1 1 0; min-height: 0; position: relative; }
+.campo { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; }
 .pista { position: absolute; inset: 0; width: 100%; height: 100%; transform: perspective(900px) rotateX(16deg); }
+
+.lampo { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.lampo.scatta { animation: lampo .6s ease-out; }
+@keyframes lampo { from { opacity: .9; } to { opacity: 0; } }
 
 .cartellino {
   --fascia: #8d7a92;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(100%, 320px);
   background: var(--testo);
   color: var(--sfondo);
-  border-top: 14px solid var(--fascia);
+  border-top: 12px solid var(--fascia);
   border-radius: 12px;
-  padding: 14px 18px 18px;
+  padding: 10px 18px 14px;
   text-align: center;
-  box-shadow: 0 12px 40px rgb(0 0 0 / .45);
   animation: entra .25s ease-out;
 }
-@keyframes entra { from { scale: .8; opacity: 0; } }
-.cartellino-fascia { font-size: 2.2rem; line-height: 1; }
-.cartellino-punti { font-size: 4rem; line-height: 1; }
-#cartellino-nome { font-weight: 600; margin-bottom: 12px; overflow-wrap: anywhere; }
+@keyframes entra { from { translate: 0 20px; opacity: 0; } }
+.cartellino-fascia { font-size: 2rem; line-height: 1; }
+.cartellino-punti { font-size: 3.2rem; line-height: 1.05; }
+#cartellino-nome { font-weight: 600; min-height: 1.4em; margin-bottom: 8px; overflow-wrap: anywhere; }
 
 [data-punti="50"] { --fascia: #9b4dff !important; }
 [data-punti="35"] { --fascia: #e5383b !important; }
@@ -135,6 +133,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 [data-punti="10"] { --fascia: #ffc93c !important; }
 [data-punti="5"] { --fascia: #ffffff !important; }
 [data-punti="0"] { --fascia: #55445a !important; }
+[data-punti="volata"] { --fascia: var(--giocatore) !important; }
 .cartellino[data-punti="5"] { border-top-color: #cfc4b0; }
 
 .pannello { display: flex; flex-direction: column; gap: 8px; }
@@ -175,4 +174,9 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 #riepilogo b { grid-column: 2; grid-row: 1 / span 2; color: var(--giallo); font-size: 1.2rem; }
 pre { user-select: all; white-space: pre-wrap; font: inherit; background: var(--pannello); padding: 10px; border-radius: 8px; }
 
-@media (prefers-reduced-motion: reduce) { .cartellino { animation: none; } }
+@media (min-width: 700px) {
+  #app:has(#gara:not([hidden])) { max-width: 900px; }
+  .pannello { width: 100%; max-width: 528px; margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) { .cartellino, .lampo.scatta { animation: none; } }

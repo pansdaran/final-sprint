@@ -37,17 +37,37 @@
       <header class="tabellone">
         <div><small>Giro</small><strong id="giro"></strong></div>
         <div><small>Punti</small><strong id="punti" class="giallo"></strong></div>
-        <div id="riquadro-posizione"><small>Al momento</small><strong id="posizione"></strong></div>
+        <div id="riquadro-posizione"><small id="etichetta-posizione">Al momento</small><strong id="posizione"></strong></div>
       </header>
 
-      <div class="campo">
-        <svg class="pista" viewBox="0 0 200 320" aria-hidden="true">
-          <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#D9913D" stroke-width="48"/>
-          <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#FFF4E0" stroke-opacity=".35" stroke-width="1.5"/>
-          <rect x="56" y="56" width="88" height="208" rx="44" fill="#3D1C44"/>
-          <path d="M144 190h48" stroke="#FFF4E0" stroke-width="6"/>
-          <path d="M144 190h48" stroke="#2B1230" stroke-width="6" stroke-dasharray="6 6"/>
+      <div id="campo" class="campo">
+        <svg id="pista" class="pista" viewBox="0 0 200 320" aria-hidden="true">
+          <g id="scena">
+            <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#D9913D" stroke-width="48"/>
+            <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#FFF4E0" stroke-opacity=".3" stroke-width="1"/>
+            <rect x="56" y="56" width="88" height="208" rx="44" fill="#3D1C44"/>
+            <path d="M144 140h48" stroke="#FFF4E0" stroke-width="5"/>
+            <path d="M144 140h48" stroke="#2B1230" stroke-width="5" stroke-dasharray="6 6"/>
+            <g id="corridori"></g>
+          </g>
         </svg>
+        <div id="lampo" class="lampo"></div>
+      </div>
+
+      <div class="pannello">
+        <div id="quesito">
+          <p id="domanda" class="domanda"></p>
+          <div class="timer">
+            <div class="timer-barra"><i id="timer-riempimento"></i></div>
+            <span id="timer-secondi"></span>
+          </div>
+          <form id="modulo-risposta">
+            <input id="risposta" type="text" aria-label="La tua risposta" placeholder="La tua risposta"
+                   autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send">
+            <button id="sprint" type="submit">Sprint!</button>
+          </form>
+          <p id="avviso" class="avviso" role="alert"></p>
+        </div>
 
         <div id="cartellino" class="cartellino" role="status" hidden>
           <p id="cartellino-fascia" class="cartellino-fascia"></p>
@@ -55,20 +75,6 @@
           <p id="cartellino-nome"></p>
           <button id="avanti" type="button"></button>
         </div>
-      </div>
-
-      <div id="pannello" class="pannello">
-        <p id="domanda" class="domanda"></p>
-        <div class="timer">
-          <div class="timer-barra"><i id="timer-riempimento"></i></div>
-          <span id="timer-secondi"></span>
-        </div>
-        <form id="modulo-risposta">
-          <input id="risposta" type="text" aria-label="La tua risposta" placeholder="La tua risposta"
-                 autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send">
-          <button id="sprint" type="submit">Sprint!</button>
-        </form>
-        <p id="avviso" class="avviso" role="alert"></p>
       </div>
     </section>
 
@@ -88,6 +94,7 @@
   <script src="dati/corridori-noti.js"></script>
   <script src="js/riconoscimento.js"></script>
   <script src="js/punteggio.js"></script>
+  <script src="js/pista.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

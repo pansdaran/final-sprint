@@ -1,6 +1,6 @@
 // Flusso delle schermate. Regole e punteggio stanno in punteggio.js.
 (function () {
-  const { DATI, NOTI, Punteggio } = window;
+  const { DATI, NOTI, Punteggio, Pista } = window;
   const $ = (id) => document.getElementById(id);
   const totale = DATI.domande.length;
 
@@ -9,6 +9,19 @@
   let scadenza = 0;
   let orologio = null;
   let cartellinoDa = 0;
+  let fase = "domanda"; // domanda, cartellino, volata, foto
+  let corsa = 0; // cambia a ogni partita: scarta le volate di quelle precedenti
+
+  const pista = Pista.creaPista($("pista"), {
+    ridotto: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+  // Sugli schermi larghi la pista si mette in orizzontale.
+  new ResizeObserver(([voce]) => {
+    const { width, height } = voce.contentRect;
+    if (width && height) pista.orienta(width > height * 1.25 && window.innerWidth >= 700);
+  }).observe($("campo"));
+  // Un tocco sulla pista salta l'animazione in corso.
+  $("campo").addEventListener("click", () => pista.salta());
 
   function mostra(id) {
     for (const s of document.querySelectorAll(".schermata")) s.hidden = s.id !== id;
@@ -36,6 +49,8 @@
     partita = Punteggio.creaPartita(DATI, NOTI);
     indice = 0;
     mostra("gara");
+    corsa += 1;
+    pista.reset();
     iniziaGiro();
   });
 
@@ -45,6 +60,7 @@
     $("giro").textContent = `${indice + 1}/${totale}`;
     $("punti").textContent = partita.punti;
     const posizione = partita.posizioneProvvisoria;
+    $("etichetta-posizione").textContent = "Al momento";
     $("riquadro-posizione").style.visibility = posizione ? "visible" : "hidden";
     $("posizione").textContent = posizione ? `${posizione}°` : "";
   }
@@ -53,7 +69,11 @@
     aggiornaTabellone();
     $("domanda").textContent = DATI.domande[indice].testo;
     $("avviso").textContent = "";
+    fase = "domanda";
     $("cartellino").hidden = true;
+    $("quesito").hidden = false;
+    pista.salta();
+    pista.andatura("piano");
     $("risposta").value = "";
     $("risposta").disabled = false;
     $("sprint").disabled = false;
@@ -113,30 +133,80 @@
   // Toccando "Sprint!" la tastiera deve restare aperta fino all'invio.
   $("sprint").addEventListener("pointerdown", (e) => e.preventDefault());
 
+  const ultimoGiro = () => indice === totale - 1;
+
+  function cartellino({ punti, titolo, valore, dettaglio = "", bottone }) {
+    $("cartellino").dataset.punti = punti;
+    $("cartellino-fascia").textContent = titolo;
+    $("cartellino-punti").textContent = valore;
+    $("cartellino-nome").textContent = dettaglio;
+    $("avanti").textContent = bottone;
+    $("quesito").hidden = true;
+    $("cartellino").hidden = false;
+    cartellinoDa = performance.now();
+    $("avanti").focus({ preventScroll: true });
+  }
+
   function chiudiGiro(risposta, titolo, dettaglio) {
     clearInterval(orologio);
+    fase = "cartellino";
     $("risposta").blur();
     $("risposta").disabled = true;
     $("sprint").disabled = true;
     $("avviso").textContent = "";
     aggiornaTabellone();
 
-    $("cartellino").dataset.punti = risposta.punti;
-    $("cartellino-fascia").textContent = titolo;
-    $("cartellino-punti").textContent = `+${risposta.punti}`;
-    $("cartellino-nome").textContent = dettaglio;
-    $("avanti").textContent = indice + 1 < totale ? "Giro successivo" : "Vai al risultato";
-    $("cartellino").hidden = false;
-    cartellinoDa = performance.now();
-    $("avanti").focus({ preventScroll: true });
+    pista.andatura("normale");
+    if (ultimoGiro()) {
+      // La posizione finale si scopre solo sul traguardo.
+      $("riquadro-posizione").style.visibility = "hidden";
+    } else {
+      pista.rimescola(risposta.fascia.posizione);
+      // La motoretta si sfila dopo il quarto giro.
+      if (indice === 3) pista.sfilaMotoretta();
+    }
+    cartellino({
+      punti: risposta.punti,
+      titolo,
+      valore: `+${risposta.punti}`,
+      dettaglio,
+      bottone: ultimoGiro() ? "Alla volata!" : "Giro successivo",
+    });
+  }
+
+  async function volata() {
+    fase = "volata";
+    const questa = corsa;
+    cartellino({ punti: "volata", titolo: "🔔 Ultimo giro!", valore: "Volata!", bottone: "Salta" });
+    await pista.volata(partita.posizioneFinale);
+    if (questa !== corsa) return;
+    fase = "foto";
+    $("lampo").classList.remove("scatta");
+    void $("lampo").offsetWidth; // fa ripartire l'animazione
+    $("lampo").classList.add("scatta");
+    aggiornaTabellone();
+    $("etichetta-posizione").textContent = "Arrivo";
+    $("posizione").textContent = `${partita.posizioneFinale}°`;
+    $("riquadro-posizione").style.visibility = "visible";
+    cartellino({
+      punti: "volata",
+      titolo: "Fotofinish!",
+      valore: `${partita.posizioneFinale}° posto`,
+      bottone: "Vai al risultato",
+    });
   }
 
   $("avanti").addEventListener("click", () => {
     // Un doppio tocco o un doppio Invio non deve saltare il cartellino.
     if (performance.now() - cartellinoDa < 400) return;
+    if (fase === "volata") return pista.salta();
+    if (fase === "foto") {
+      pista.ferma();
+      return mostraRisultato();
+    }
+    if (ultimoGiro()) return volata();
     indice += 1;
-    if (indice < totale) iniziaGiro();
-    else mostraRisultato();
+    iniziaGiro();
   });
 
   // ---- Risultato ----

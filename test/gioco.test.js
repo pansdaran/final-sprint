@@ -4,6 +4,7 @@ const DATI = require("../dati/domande.js");
 const NOTI = require("../dati/corridori-noti.js");
 const { creaRiconoscitore } = require("../js/riconoscimento.js");
 const P = require("../js/punteggio.js");
+const Pista = require("../js/pista.js");
 
 const riconosci = creaRiconoscitore(DATI, NOTI);
 
@@ -150,4 +151,36 @@ test("partita: nomi non ripetibili e nuovi tentativi", () => {
 test("testo di condivisione senza risposte", () => {
   const risposte = [10, 20, 35, 10, 50, 20, 35].map((punti) => ({ punti, nome: "segreto" }));
   assert.equal(P.testoCondivisione(180, risposte), "Final Sprint: 2° posto, 180 punti 🚴\n🟨🟧🟥🟨🟪🟧🟥");
+});
+
+test("pista: punti continui e linea d'arrivo sul rettilineo", () => {
+  for (let s = 0; s < 2 * Pista.GIRO; s += 1) {
+    const a = Pista.punto(s);
+    const b = Pista.punto(s + 1);
+    assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 1.01, `salto a ${s}`);
+  }
+  assert.deepEqual(Pista.punto(Pista.ARRIVO), { x: 168, y: 140, angolo: -90 });
+});
+
+test("rimescolamento: il giocatore va nella posizione della fascia", () => {
+  for (let posizione = 1; posizione <= 6; posizione++) {
+    const ordine = Pista.ordineDopo(posizione);
+    assert.equal(ordine[posizione - 1], "tu");
+    assert.deepEqual([...ordine].sort(), ["tu", ...Pista.RIVALI].sort());
+  }
+});
+
+test("volata: si arriva nell'ordine stabilito e nessuno torna indietro", () => {
+  for (let prova = 0; prova < 300; prova++) {
+    const ids = Pista.ordineDopo(1 + (prova % 6));
+    const partenze = Object.fromEntries(ids.map((id, i) => [id, 1000 + prova * 7 - i * 27]));
+    const ordine = Pista.ordineDopo(1 + ((prova * 5) % 6));
+    const piano = Pista.pianoVolata(partenze, ordine);
+    const arrivo = [...ids].sort((a, b) => piano.distanza(b, 1) - piano.distanza(a, 1));
+    assert.deepEqual(arrivo, ordine);
+    assert.ok(Math.abs(piano.distanza(ordine[0], 1) - piano.linea) < 1e-6);
+    for (const id of ids) {
+      for (let t = 0; t < 1; t += 0.01) assert.ok(piano.distanza(id, t + 0.01) >= piano.distanza(id, t) - 1e-9);
+    }
+  }
 });
