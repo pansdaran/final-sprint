@@ -109,9 +109,13 @@ test("ogni risposta scritta per intero dà i suoi punti", () => {
 
 test("integrità del file dati", () => {
   const nomi = new Set();
+  assert.ok(DATI.domande.length >= P.DOMANDE_TOTALI, "l'archivio ha meno domande di quante ne servono");
+  assert.equal(new Set(DATI.domande.map((d) => d.id)).size, DATI.domande.length, "id ripetuti");
   for (const d of DATI.domande) {
     const elenco = Object.values(d.risposte).flat();
     assert.equal(new Set(elenco).size, elenco.length, `doppioni in ${d.id}`);
+    assert.ok(elenco.length >= 8, `${d.id} ha meno di 8 risposte`);
+    assert.ok(d.breve && d.testo && ["corridore", "citta"].includes(d.tipo), `${d.id} incompleta`);
     assert.ok(d.risposte[50].length, `${d.id} senza risposte da 50`);
     for (const punti of Object.keys(d.risposte)) assert.ok(P.fascia(Number(punti)), `${d.id}: fascia ${punti}`);
     elenco.forEach((n) => nomi.add(n));
@@ -312,4 +316,33 @@ test("pista: le curve sono più ripide dei rettilinei e il disegno è continuo",
   // Il bordo alto è sollevato da terra, e il traguardo è sul lato di chi guarda.
   assert.ok(Pista.proietta(228, 24).y < Pista.proietta(228, 24, { aTerra: true }).y - 10);
   assert.ok(Pista.proietta(Pista.ARRIVO, 0).y > 0);
+});
+
+const Calendario = require("../js/calendario.js");
+const giornoDopo = (n) => new Date(2026, 11, 29 + n, 12);
+const archivioDi = (quante) => Array.from({ length: quante }, (_, i) => `d${i}`);
+
+test("calendario: sette domande diverse, uguali per tutto il giorno", () => {
+  for (const quante of [7, 8, 13, 14, 30]) {
+    const archivio = archivioDi(quante);
+    for (let g = 0; g < 40; g++) {
+      const oggi = Calendario.domandeDelGiorno(archivio, giornoDopo(g));
+      assert.equal(new Set(oggi).size, 7, `${quante} domande, giorno ${g}`);
+    }
+  }
+  const archivio = archivioDi(30);
+  const alle = (ora) => Calendario.domandeDelGiorno(archivio, new Date(2027, 2, 28, ora));
+  assert.deepEqual(alle(0), alle(23));
+  assert.notDeepEqual(alle(12), Calendario.domandeDelGiorno(archivio, new Date(2027, 2, 29, 12)));
+  assert.equal(Calendario.numeroGiorno(new Date(2027, 2, 29, 0)) - Calendario.numeroGiorno(new Date(2027, 2, 28, 23)), 1);
+});
+
+test("calendario: le domande girano tutte alla pari", () => {
+  const archivio = archivioDi(30);
+  const volte = Object.fromEntries(archivio.map((d) => [d, 0]));
+  for (let g = 0; g < 90; g++) {
+    for (const d of Calendario.domandeDelGiorno(archivio, giornoDopo(g))) volte[d] += 1;
+  }
+  // 90 giorni x 7 = 630 estrazioni: 21 a testa.
+  assert.ok(Object.values(volte).every((n) => Math.abs(n - 21) <= 1), JSON.stringify(volte));
 });

@@ -1,8 +1,10 @@
 // Flusso delle schermate. Regole e punteggio stanno in punteggio.js.
 (function () {
-  const { DATI, NOTI, Punteggio, Strada, Pista, Suoni } = window;
+  const { DATI, NOTI, Punteggio, Calendario, Strada, Pista, Suoni } = window;
   const $ = (id) => document.getElementById(id);
-  const totale = DATI.domande.length;
+  const totale = Punteggio.DOMANDE_TOTALI;
+
+  let domande = []; // le sette del giorno, scelte al via
 
   let partita;
   let indice = 0;
@@ -83,7 +85,7 @@
       $("percorso").setAttribute("width", (280 * chiusi) / totale);
     },
     inizia() {
-      $("tratto").textContent = DATI.domande[indice].breve;
+      $("tratto").textContent = domande[indice].breve;
     },
     chiudi(risposta, titolo, dettaglio) {
       const aVuoto = risposta.scatto && !risposta.punti;
@@ -133,7 +135,7 @@
     },
     inizia() {
       const obiettivo = Punteggio.obiettivoGiro(indice + 1, partita.punti);
-      $("tratto").textContent = `${DATI.domande[indice].breve} · ${contoGiro(obiettivo)}`;
+      $("tratto").textContent = `${domande[indice].breve} · ${contoGiro(obiettivo)}`;
       pista.lampeggia(obiettivo.tipo !== "lancio" && obiettivo.mancano > 0);
       if (obiettivo.tipo === "restare") Suoni.suona("campana");
     },
@@ -202,6 +204,7 @@
 
   $("via").addEventListener("click", () => {
     partita = Punteggio.creaPartita(DATI, NOTI);
+    domande = Calendario.domandeDelGiorno(DATI.domande, new Date(), totale);
     indice = 0;
     mostra("gara");
     corsa += 1;
@@ -238,7 +241,7 @@
     aggiornaTabellone(indice);
     scatto = false;
     mostraScatto();
-    $("domanda").textContent = DATI.domande[indice].testo;
+    $("domanda").textContent = domande[indice].testo;
     $("avviso").textContent = "";
     fase = "domanda";
     $("cartellino").hidden = true;
@@ -279,7 +282,7 @@
   }
 
   function scaduto() {
-    chiudiGiro(partita.tempoScaduto(DATI.domande[indice].id, { scatto }), "Tempo scaduto!", "");
+    chiudiGiro(partita.tempoScaduto(domande[indice].id, { scatto }), "Tempo scaduto!", "");
   }
 
   $("modulo-risposta").addEventListener("submit", (e) => {
@@ -288,7 +291,7 @@
     if (performance.now() >= scadenza) return scaduto();
 
     const scritto = $("risposta").value.trim();
-    const risposta = partita.rispondi(DATI.domande[indice].id, scritto, { scatto });
+    const risposta = partita.rispondi(domande[indice].id, scritto, { scatto });
     if (risposta.esito === "vuota") return;
     if (risposta.esito === "gia_usato") return riprova("Già usato!");
     if (risposta.esito === "serve_citta") return riprova("Serve una città");
@@ -395,7 +398,7 @@
         const riga = document.createElement("li");
         riga.dataset.punti = r.punti ? r.base : 0;
         const [domanda, risposta, punti] = ["small", "span", "b"].map((t) => document.createElement(t));
-        domanda.textContent = (r.scatto ? "⚡ " : "") + DATI.domande[i].breve;
+        domanda.textContent = (r.scatto ? "⚡ " : "") + domande[i].breve;
         risposta.textContent = r.nome || r.scritto || "nessuna risposta";
         if (!r.nome) risposta.className = "sbagliata";
         punti.textContent = `+${r.punti}`;

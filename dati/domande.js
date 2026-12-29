@@ -1,5 +1,8 @@
-// Final Sprint: domande, risposte e fasce. Si può modificare a mano.
+// Final Sprint: l'archivio delle domande, con risposte e fasce. Si può modificare a mano.
 //
+// - Ogni giorno il gioco ne pesca sette (js/calendario.js): per aggiungerne una
+//   basta un nuovo blocco in fondo a "domande", con un id mai usato.
+//   La skill "nuova-domanda" (.claude/skills) dice come prepararlo.
 // - risposte: i numeri sono i punti (50 Rarissima ... 5 Comoda). Per cambiare
 //   fascia basta spostare un nome da una riga all'altra.
 // - I corridori si scrivono "Nome Cognome": il cognome è tutto ciò che segue
