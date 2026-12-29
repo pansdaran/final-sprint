@@ -262,9 +262,52 @@
           ],
         }
       },
+      {
+        id: "d8",
+        breve: "Il Lombardia",
+        tipo: "corridore",
+        testo: "Nomina un vincitore del Giro di Lombardia",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Gino Bartali", "Eddy Merckx", "Tadej Pogačar",
+            "Vincenzo Nibali"
+          ],
+          10: [
+            "Alfredo Binda", "Costante Girardengo", "Felice Gimondi", "Francesco Moser",
+            "Giuseppe Saronni", "Bernard Hinault", "Paolo Bettini", "Damiano Cunego",
+            "Philippe Gilbert", "Paul Seixas"
+          ],
+          20: [
+            "Learco Guerra", "Louison Bobet", "Rik Van Looy", "Tom Simpson",
+            "Gianni Motta", "Franco Bitossi", "Roger De Vlaeminck", "Sean Kelly",
+            "Moreno Argentin", "Tony Rominger", "Andrea Tafi", "Laurent Jalabert",
+            "Michele Bartoli", "Danilo Di Luca", "Joaquim Rodríguez", "Daniel Martin",
+            "Esteban Chaves", "Thibaut Pinot", "Bauke Mollema", "Jakob Fuglsang"
+          ],
+          35: [
+            "Giovanni Gerbi", "Henri Pélissier", "Gaetano Belloni", "Philippe Thys",
+            "Cino Cinelli", "André Darrigade", "Nino Defilippis", "Vito Taccone",
+            "Herman Van Springel", "Gianbattista Baronchelli", "Hennie Kuiper",
+            "Charly Mottet", "Pascal Richard", "Gianni Faresin", "Oscar Camenzind",
+            "Mirko Celestino", "Oliver Zaugg"
+          ],
+          50: [
+            "Cesare Brambilla", "Gustave Garrigou", "François Faber", "Giovanni Cuniolo",
+            "Giovanni Micheletto", "Carlo Oriani", "Lauro Bordin", "Leopoldo Torricelli",
+            "Giovanni Brunero", "Pietro Fossati", "Michele Mara", "Antonio Negrini",
+            "Domenico Piemontesi", "Enrico Mollo", "Aldo Bini", "Mario Ricci",
+            "Renzo Soldani", "Giuseppe Minardi", "Bruno Landi", "Cleto Maule",
+            "Diego Ronchini", "Emile Daems", "Jo de Roo", "Jean-Pierre Monseré",
+            "Alfons De Wolf", "Gilles Delion", "Vladislav Bobrik", "Raimondas Rumšas"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Daniel Martin": ["Dan Martin"],
+      "Joaquim Rodríguez": ["Purito", "Purito Rodriguez"],
+      "Gianbattista Baronchelli": ["Giambattista Baronchelli", "Gibì Baronchelli"],
       "José Manuel Fuente": ["Fuente"],
       "Luis Herrera": ["Lucho Herrera"],
       "Erich Mächler": ["Maechler"],

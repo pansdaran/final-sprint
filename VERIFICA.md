@@ -52,3 +52,17 @@ La Vuelta Femenina), con Wikidata come secondo controllo.
 - Femminile Vuelta: Madrid Challenge (2015–2019), Challenge by La Vuelta (2020–2022),
   La Vuelta Femenina (dal 2023).
 - Fasce di D6 e D7 confermate dall'autore.
+
+## D8 Il Lombardia (29 dicembre 2026)
+Fonti: albo d'oro di Wikipedia in italiano (pagina "Giro di Lombardia"), con Wikidata come secondo
+controllo e riscontri a campione su Cyclingnews e CyclingFlash per le edizioni fino al 1945.
+
+| Domanda | Esito |
+|---|---|
+| D8 Il Lombardia | 80 vincitori, edizioni 1905–2026 (non corsa nel 1943 e 1944). |
+
+- Wikidata conferma ogni vincitore fra i primi tre dell'anno, ma non ne indica la posizione.
+- Solo uomini: non esiste (ancora) una corsa femminile.
+- Vale l'albo d'oro ufficiale: nel 1907 Garrigou (Gerbi squalificato), nel 1973 Gimondi (Merckx
+  squalificato).
+- Fasce confermate dall'autore.
