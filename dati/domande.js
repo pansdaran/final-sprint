@@ -302,9 +302,58 @@
           ],
         }
       },
+      {
+        id: "d9",
+        breve: "Giro delle Fiandre",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice del Giro delle Fiandre",
+        risposte: {
+          5: [
+            "Eddy Merckx", "Fiorenzo Magni", "Tom Boonen", "Fabian Cancellara",
+            "Peter Sagan", "Mathieu van der Poel", "Tadej Pogačar"
+          ],
+          10: [
+            "Roger De Vlaeminck", "Johan Museeuw", "Gianni Bugno", "Andrea Tafi",
+            "Alessandro Ballan", "Philippe Gilbert", "Alberto Bettiol", "Marianne Vos",
+            "Annemiek van Vleuten", "Elisa Longo Borghini", "Lotte Kopecky",
+            "Demi Vollering"
+          ],
+          20: [
+            "Louison Bobet", "Rik Van Looy", "Tom Simpson", "Moreno Argentin",
+            "Michele Bartoli", "Andrei Tchmil", "Peter Van Petegem", "Stijn Devolder",
+            "Alexander Kristoff", "Niki Terpstra", "Kasper Asgreen",
+            "Anna van der Breggen"
+          ],
+          35: [
+            "Alberic Schotte", "Rik Van Steenbergen", "Rudi Altig", "Dino Zandegù",
+            "Walter Godefroot", "Eric Leman", "Michel Pollentier", "Jan Raas",
+            "Hennie Kuiper", "Adrie van der Poel", "Eric Vanderaerden",
+            "Claude Criquielion", "Eddy Planckaert", "Edwig Van Hooydonck",
+            "Jacky Durand", "Rolf Sørensen", "Gianluca Bortolami", "Steffen Wesemann",
+            "Nick Nuyens", "Nicole Cooke", "Judith Arndt", "Ellen van Dijk",
+            "Elizabeth Deignan", "Marta Bastianelli", "Chantal Blaak"
+          ],
+          50: [
+            "Paul Deman", "Marcel Buysse", "Henri Van Lerberghe", "Jules Van Hevel",
+            "René Vermandel", "Léon Devos", "Heiri Suter", "Gérard Debaets",
+            "Julien Delbecque", "Denis Verschueren", "Jan Mertens", "Joseph Dervaes",
+            "Frans Bonduel", "Romain Gijssels", "Alphons Schepers", "Gaston Rebry",
+            "Louis Duerloo", "Louis Hardiquest", "Michel D'Hooghe", "Edgard De Caluwé",
+            "Karel Kaers", "Achiel Buysse", "Sylvain Grysolle", "Emiel Faignaert",
+            "Roger Decock", "Wim van Est", "Raymond Impanis", "Jean Forestier",
+            "Fred De Bruyne", "Germain Derycke", "Arthur De Cabooter", "Noël Foré",
+            "Jo de Roo", "Edward Sels", "Evert Dolman", "Cees Bal", "Walter Planckaert",
+            "René Martens", "Johan Lammerts", "Zul'fija Zabirova", "Mirjam Melchers",
+            "Ina-Yoko Teutenberg", "Grace Verbeke", "Coryn Rivera"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Alberic Schotte": ["Briek Schotte"],
+      "Coryn Rivera": ["Coryn Labecki", "Labecki"],
+      "Chantal Blaak": ["Chantal van den Broek-Blaak", "Van den Broek-Blaak", "Van den Broek"],
       "Daniel Martin": ["Dan Martin"],
       "Joaquim Rodríguez": ["Purito", "Purito Rodriguez"],
       "Gianbattista Baronchelli": ["Giambattista Baronchelli", "Gibì Baronchelli"],

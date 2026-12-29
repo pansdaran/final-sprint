@@ -66,3 +66,15 @@ controllo e riscontri a campione su Cyclingnews e CyclingFlash per le edizioni f
 - Vale l'albo d'oro ufficiale: nel 1907 Garrigou (Gerbi squalificato), nel 1973 Gimondi (Merckx
   squalificato).
 - Fasce confermate dall'autore.
+
+## D9 Giro delle Fiandre (29 dicembre 2026)
+Fonti: albi d'oro di Wikipedia in italiano (corsa maschile e femminile), con Wikidata come secondo
+controllo e riscontri parziali su Cyclingnews.
+
+| Domanda | Esito |
+|---|---|
+| D9 Giro delle Fiandre | 100 risposte: 83 vincitori (1913–2026, non corsa 1915–1918) e 17 vincitrici (2004–2026). |
+
+- Wikidata conferma ogni vincitore fra i primi tre dell'anno, ma non ne indica la posizione.
+- Le squalifiche annotate (1968, 1974, 1977) riguardano solo i piazzati: nessun vincitore cambia.
+- Fasce confermate dall'autore.
