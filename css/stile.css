@@ -119,10 +119,20 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 #gara { gap: 8px; }
 .tabellone { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-right: 32px; }
 .tabellone small { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
-.tabellone strong { font-size: 2rem; line-height: 1; }
+.tabellone strong { font-size: 2rem; line-height: 1; white-space: nowrap; }
+.profilo { grid-column: 1 / -1; width: 100%; height: 22px; margin-top: 4px; margin-right: -32px; justify-self: stretch; }
+.profilo .salita { fill: #5a3566; }
+.profilo #percorso { fill: var(--giallo); }
+
+.modalita { line-height: 1; }
+.modalita small { display: block; margin-top: 3px; font: 600 .85rem Barlow, system-ui, sans-serif; text-transform: none; }
+.tratto { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--giallo); margin-bottom: -4px; }
+.scatto { flex: none; font-size: 1.05rem; padding: 4px 10px; background: transparent; color: var(--giallo); box-shadow: inset 0 0 0 2px var(--giallo); }
+.scatto[aria-pressed="true"] { background: var(--giallo); color: var(--sfondo); }
 
 .campo { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; }
-.pista { position: absolute; inset: 0; width: 100%; height: 100%; transform: perspective(900px) rotateX(16deg); }
+.campo { border-radius: 12px; }
+.strada { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
 .lampo { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 .lampo.scatta { animation: lampo .6s ease-out; }
@@ -141,7 +151,8 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 @keyframes entra { from { translate: 0 20px; opacity: 0; } }
 .cartellino-fascia { font-size: 2rem; line-height: 1; }
 .cartellino-punti { font-size: 3.2rem; line-height: 1.05; }
-#cartellino-nome { font-weight: 600; min-height: 1.4em; margin-bottom: 8px; overflow-wrap: anywhere; }
+#cartellino-nome { font-weight: 600; min-height: 1.4em; overflow-wrap: anywhere; }
+#cartellino-corsa { font-size: .95rem; line-height: 1.25; min-height: 1.3em; margin-bottom: 8px; }
 
 [data-punti="50"] { --fascia: #9b4dff !important; }
 [data-punti="35"] { --fascia: #e5383b !important; }
@@ -154,7 +165,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 
 .pannello { display: flex; flex-direction: column; gap: 8px; }
 .domanda { font-weight: 700; font-size: 1.15rem; line-height: 1.25; text-wrap: balance; }
-.timer { display: flex; align-items: center; gap: 10px; }
+.timer { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
 .timer-barra { flex: 1; height: 10px; border-radius: 5px; background: var(--pannello); overflow: hidden; }
 .timer-barra i { display: block; height: 100%; transform-origin: left; background: var(--giallo); }
 .timer span { min-width: 2ch; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -163,7 +174,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 .avviso { min-height: 1.4em; font-weight: 700; color: var(--giallo); text-align: center; }
 
 .tastiera #gara { gap: 4px; }
-.tastiera .tabellone small { display: none; }
+.tastiera .tabellone small, .tastiera .profilo, .tastiera .tratto { display: none; }
 .tastiera .tabellone strong { font-size: 1.5rem; }
 .tastiera .domanda { font-size: 1.02rem; }
 
@@ -176,6 +187,8 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
   .tabellone { grid-column: 1 / -1; padding-right: 40px; }
   .pannello { grid-column: 2; align-self: center; width: 100%; min-height: 0; max-height: 100%; overflow-y: auto; }
   .cartellino-punti { font-size: 2.4rem; }
+  .profilo { height: 12px; margin-top: 0; }
+  .tratto { display: none; }
 }
 
 /* ---- Risultato ---- */

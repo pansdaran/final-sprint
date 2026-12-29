@@ -5,6 +5,7 @@ const NOTI = require("../dati/corridori-noti.js");
 const { creaRiconoscitore } = require("../js/riconoscimento.js");
 const P = require("../js/punteggio.js");
 const Pista = require("../js/pista.js");
+const Strada = require("../js/strada.js");
 
 const riconosci = creaRiconoscitore(DATI, NOTI);
 
@@ -119,11 +120,11 @@ test("integrità del file dati", () => {
 });
 
 test("soglie finali e posizione provvisoria", () => {
-  for (const [punti, posizione] of [[350, 1], [230, 1], [229, 2], [165, 2], [164, 3], [105, 3], [60, 4], [25, 5], [24, 6], [0, 6]]) {
+  for (const [punti, posizione] of [[400, 1], [250, 1], [249, 2], [180, 2], [179, 3], [115, 3], [65, 4], [25, 5], [24, 6], [0, 6]]) {
     assert.equal(P.piazzamentoFinale(punti), posizione, `${punti} punti`);
   }
   assert.equal(P.piazzamentoProvvisorio(0, 0), null);
-  assert.equal(P.piazzamentoProvvisorio(100, 3), 1);
+  assert.equal(P.piazzamentoProvvisorio(100, 3), 2);
   assert.equal(P.piazzamentoProvvisorio(0, 1), 6);
 });
 
@@ -145,12 +146,12 @@ test("partita: nomi non ripetibili e nuovi tentativi", () => {
 
   assert.equal(partita.punti, 75);
   assert.equal(partita.risposte.length, 5);
-  assert.equal(partita.posizioneProvvisoria, 3);
+  assert.equal(partita.posizioneProvvisoria, 4);
 });
 
 test("testo di condivisione senza risposte", () => {
   const risposte = [10, 20, 35, 10, 50, 20, 35].map((punti) => ({ punti, nome: "segreto" }));
-  assert.equal(P.testoCondivisione(180, risposte), "Final Sprint: 2° posto, 180 punti 🚴\n🟨🟧🟥🟨🟪🟧🟥");
+  assert.equal(P.testoCondivisione(180, risposte), "Final Sprint · La Fuga: 2° posto, 180 punti 🚴\n🟨🟧🟥🟨🟪🟧🟥");
 });
 
 test("pista: punti continui e linea d'arrivo sul rettilineo", () => {
@@ -182,5 +183,53 @@ test("volata: si arriva nell'ordine stabilito e nessuno torna indietro", () => {
     for (const id of ids) {
       for (let t = 0; t < 1; t += 0.01) assert.ok(piano.distanza(id, t + 0.01) >= piano.distanza(id, t) - 1e-9);
     }
+  }
+});
+
+test("scatto: una volta sola, raddoppia le rare e azzera le comode", () => {
+  assert.deepEqual([50, 35, 20, 10, 5, 0].map(P.conScatto), [100, 70, 40, 10, 0, 0]);
+  const partita = P.creaPartita(DATI, NOTI);
+  const comoda = partita.rispondi("d1", "Coppi", { scatto: true });
+  assert.deepEqual([comoda.punti, comoda.base, comoda.scatto], [0, 5, true]);
+  assert.equal(partita.scattoDisponibile, false);
+  // Il secondo tentativo di scatto non conta.
+  assert.equal(partita.rispondi("d2", "Bottecchia", { scatto: true }).punti, 35);
+  assert.equal(P.testoCondivisione(partita.punti, partita.risposte).split("\n")[1], "⚡⬛🟥");
+});
+
+test("scatto: un tentativo rifiutato non lo consuma", () => {
+  const partita = P.creaPartita(DATI, NOTI);
+  partita.rispondi("d1", "Coppi");
+  assert.equal(partita.rispondi("d2", "Coppi", { scatto: true }).esito, "gia_usato");
+  assert.equal(partita.scattoDisponibile, true);
+  assert.equal(partita.rispondi("d2", "Bottecchia", { scatto: true }).punti, 70);
+});
+
+test("fuga: distacco e compagnia", () => {
+  assert.equal(P.distaccoSecondi(0, 0), 0);
+  assert.equal(P.distaccoSecondi(5, 1), 0); // comoda: al passo del gruppo
+  assert.equal(P.distaccoSecondi(50, 1), 90);
+  assert.equal(P.distaccoSecondi(0, 1), -10);
+  assert.deepEqual([0, 10, -10, 80, 200].map(P.formattaDistacco), ['0"', '+10"', '−10"', "+1'20\"", "+3'20\""]);
+  const compagnia = [50, 35, 20, 10, 5].map((p) => P.COMPAGNIA[p]);
+  assert.deepEqual(compagnia, [...compagnia].sort((a, b) => a - b));
+});
+
+test("strada: il gruppo sta dietro chi è in fuga e davanti a chi è staccato", () => {
+  const davanti = Strada.inquadratura(90);
+  assert.ok(davanti.tu < davanti.fronte);
+  const dietro = Strada.inquadratura(-10);
+  assert.ok(dietro.tu > dietro.fronte);
+  const piu = Strada.inquadratura(400);
+  assert.ok(piu.fronte - piu.tu > davanti.fronte - davanti.tu);
+});
+
+test("strada: al traguardo il giocatore arriva nella posizione giusta", () => {
+  for (let prova = 0; prova < 120; prova++) {
+    const posizione = 1 + (prova % 6);
+    const { ordine, fine } = Strada.pianoArrivo(posizione);
+    const arrivo = [...ordine].sort((a, b) => fine[a].y - fine[b].y);
+    assert.deepEqual(arrivo, ordine);
+    assert.equal(arrivo.indexOf("tu") + 1, posizione);
   }
 });

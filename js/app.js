@@ -1,6 +1,6 @@
 // Flusso delle schermate. Regole e punteggio stanno in punteggio.js.
 (function () {
-  const { DATI, NOTI, Punteggio, Pista, Suoni } = window;
+  const { DATI, NOTI, Punteggio, Strada, Suoni } = window;
   const $ = (id) => document.getElementById(id);
   const totale = DATI.domande.length;
 
@@ -12,14 +12,28 @@
   let fase = "domanda"; // domanda, cartellino, volata, foto
   let corsa = 0; // cambia a ogni partita: scarta le volate di quelle precedenti
 
-  const pista = Pista.creaPista($("pista"), {
+  const strada = Strada.creaStrada($("strada"), {
     ridotto: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
-  // Sugli schermi larghi la pista si mette in orizzontale.
-  new ResizeObserver(([voce]) => {
-    const { width, height } = voce.contentRect;
-    if (width && height) pista.orienta(width > height * 1.25 && window.innerWidth >= 700);
-  }).observe($("campo"));
+  const ARRIVI = [
+    "Arrivi da solo, a braccia alzate!",
+    "Battuto di un soffio nello sprint a due.",
+    "Terzo nella volata dei fuggitivi.",
+    "Ripreso a 200 metri: quarto allo sprint.",
+    "Nella volata del gruppo chiudi quinto.",
+    "Tagli il traguardo staccato.",
+  ];
+  // Cosa succede in corsa, secondo i punti della fascia.
+  const CRONACA = {
+    50: "Scatto secco: nessuno ti tiene la ruota.",
+    35: "Sei nella fuga giusta, in pochi ti seguono.",
+    20: "Contrattacco! Ti viene dietro un drappello.",
+    10: "Bella trenata, ma in parecchi ti seguono.",
+    5: "L'hanno pensato in tanti: tutti a ruota.",
+    0: "Foratura! Perdi terreno.",
+  };
+  let scatto = false; // dichiarato per la domanda in corso
+
   // ---- Audio ----
   function mostraAudio() {
     $("audio").setAttribute("aria-label", Suoni.attivo ? "Disattiva audio" : "Attiva audio");
@@ -36,7 +50,7 @@
   let ultimoTic = 0;
 
   // Un tocco sulla pista salta l'animazione in corso.
-  $("campo").addEventListener("click", () => pista.salta());
+  $("campo").addEventListener("click", () => strada.salta());
 
   function mostra(id) {
     for (const s of document.querySelectorAll(".schermata")) s.hidden = s.id !== id;
@@ -51,44 +65,52 @@
     mostra("regole");
   });
 
-  $("regole-giri").textContent = `${totale} domande`;
+  $("regole-giri").textContent = totale;
   $("regole-secondi").textContent = DATI.secondiPerRisposta;
-  if (totale < Punteggio.DOMANDE_TOTALI) {
-    $("regole-prova").hidden = false;
-    $("regole-prova").textContent =
-      `Versione di prova: ${totale} giri su ${Punteggio.DOMANDE_TOTALI}. ` +
-      "La classifica finale resta quella sui 7 giri.";
-  }
 
   $("via").addEventListener("click", () => {
     partita = Punteggio.creaPartita(DATI, NOTI);
     indice = 0;
     mostra("gara");
     corsa += 1;
-    pista.reset();
+    strada.reset();
     iniziaGiro();
   });
 
   // ---- Gara ----
 
-  function aggiornaTabellone() {
+  function aggiornaTabellone(chiusi) {
     $("giro").textContent = `${indice + 1}/${totale}`;
     $("punti").textContent = partita.punti;
-    const posizione = partita.posizioneProvvisoria;
-    $("etichetta-posizione").textContent = "Al momento";
-    $("riquadro-posizione").style.visibility = posizione ? "visible" : "hidden";
-    $("posizione").textContent = posizione ? `${posizione}°` : "";
+    const distacco = partita.distacco;
+    $("etichetta-distacco").textContent = distacco > 0 ? "Vantaggio" : distacco < 0 ? "Ritardo" : "Distacco";
+    $("distacco").textContent = distacco ? Punteggio.formattaDistacco(distacco) : "gruppo";
+    $("percorso").setAttribute("width", (280 * chiusi) / totale);
   }
 
+  function mostraScatto() {
+    $("scatto").hidden = !partita.scattoDisponibile;
+    $("scatto").setAttribute("aria-pressed", String(scatto));
+  }
+  $("scatto").addEventListener("pointerdown", (e) => e.preventDefault()); // la tastiera resta aperta
+  $("scatto").addEventListener("click", () => {
+    scatto = !scatto;
+    mostraScatto();
+    $("avviso").textContent = scatto ? "Scatto! Se è comoda o sbagliata vale zero." : "";
+  });
+
   function iniziaGiro() {
-    aggiornaTabellone();
+    aggiornaTabellone(indice);
+    scatto = false;
+    mostraScatto();
+    $("tratto").textContent = `${DATI.domande[indice].breve}`;
     $("domanda").textContent = DATI.domande[indice].testo;
     $("avviso").textContent = "";
     fase = "domanda";
     $("cartellino").hidden = true;
     $("quesito").hidden = false;
-    pista.salta();
-    pista.andatura("piano");
+    strada.salta();
+    strada.andatura("piano");
     $("risposta").value = "";
     $("risposta").disabled = false;
     $("sprint").disabled = false;
@@ -122,7 +144,7 @@
   }
 
   function scaduto() {
-    chiudiGiro(partita.tempoScaduto(DATI.domande[indice].id), "Tempo scaduto!", "");
+    chiudiGiro(partita.tempoScaduto(DATI.domande[indice].id, { scatto }), "Tempo scaduto!", "");
   }
 
   $("modulo-risposta").addEventListener("submit", (e) => {
@@ -131,7 +153,7 @@
     if (performance.now() >= scadenza) return scaduto();
 
     const scritto = $("risposta").value.trim();
-    const risposta = partita.rispondi(DATI.domande[indice].id, scritto);
+    const risposta = partita.rispondi(DATI.domande[indice].id, scritto, { scatto });
     if (risposta.esito === "vuota") return;
     if (risposta.esito === "gia_usato") return riprova("Già usato!");
     if (risposta.esito === "serve_citta") return riprova("Serve una città");
@@ -155,11 +177,12 @@
 
   const ultimoGiro = () => indice === totale - 1;
 
-  function cartellino({ punti, titolo, valore, dettaglio = "", bottone }) {
+  function cartellino({ punti, titolo, valore, dettaglio = "", cronaca = "", bottone }) {
     $("cartellino").dataset.punti = punti;
     $("cartellino-fascia").textContent = titolo;
     $("cartellino-punti").textContent = valore;
     $("cartellino-nome").textContent = dettaglio;
+    $("cartellino-corsa").textContent = cronaca;
     $("avanti").textContent = bottone;
     $("quesito").hidden = true;
     $("cartellino").hidden = false;
@@ -174,48 +197,48 @@
     $("risposta").disabled = true;
     $("sprint").disabled = true;
     $("avviso").textContent = "";
-    aggiornaTabellone();
+    aggiornaTabellone(indice + 1);
 
-    pista.andatura("normale");
-    Suoni.suona(risposta.punti ? "punti" : "zero", risposta.punti);
-    if (ultimoGiro()) {
-      // La posizione finale si scopre solo sul traguardo.
-      $("riquadro-posizione").style.visibility = "hidden";
-    } else {
-      pista.rimescola(risposta.fascia.posizione);
-      // La motoretta si sfila dopo il quarto giro.
-      if (indice === 3) pista.sfilaMotoretta();
-    }
+    const aVuoto = risposta.scatto && !risposta.punti;
+    const colpita = !risposta.base; // risposta sbagliata o tempo scaduto
+    strada.andatura("normale");
+    strada.aggiorna({
+      distacco: partita.distacco,
+      compagnia: aVuoto ? 0 : Punteggio.COMPAGNIA[risposta.base],
+      foratura: !risposta.punti,
+      testo: Punteggio.formattaDistacco(partita.distacco),
+    });
+    Suoni.suona(risposta.punti ? "punti" : "zero", risposta.base);
     cartellino({
-      punti: risposta.punti,
-      titolo,
+      punti: risposta.punti ? risposta.base : 0,
+      titolo: aVuoto && !colpita ? "Scatto a vuoto!" : `${risposta.scatto && risposta.punti ? "⚡ " : ""}${titolo}`,
       valore: `+${risposta.punti}`,
       dettaglio,
-      bottone: ultimoGiro() ? "Alla volata!" : "Giro successivo",
+      cronaca: aVuoto && !colpita ? "Era troppo comoda: ti ripassano tutti." : CRONACA[risposta.base],
+      bottone: ultimoGiro() ? "Ultimo chilometro!" : "Prossimo tratto",
     });
   }
 
   async function volata() {
     fase = "volata";
     const questa = corsa;
-    cartellino({ punti: "volata", titolo: "🔔 Ultimo giro!", valore: "Volata!", bottone: "Salta" });
+    cartellino({ punti: "volata", titolo: "🔔 Ultimo chilometro!", valore: "Volata!", bottone: "Salta" });
     Suoni.suona("campana");
     Suoni.suona("volata");
-    await pista.volata(partita.posizioneFinale);
+    await strada.volata(partita.posizioneFinale);
     if (questa !== corsa) return;
     Suoni.suona("foto");
     fase = "foto";
     $("lampo").classList.remove("scatta");
     void $("lampo").offsetWidth; // fa ripartire l'animazione
     $("lampo").classList.add("scatta");
-    aggiornaTabellone();
-    $("etichetta-posizione").textContent = "Arrivo";
-    $("posizione").textContent = `${partita.posizioneFinale}°`;
-    $("riquadro-posizione").style.visibility = "visible";
+    $("etichetta-distacco").textContent = "Arrivo";
+    $("distacco").textContent = `${partita.posizioneFinale}°`;
     cartellino({
       punti: "volata",
       titolo: "Fotofinish!",
       valore: `${partita.posizioneFinale}° posto`,
+      cronaca: ARRIVI[partita.posizioneFinale - 1],
       bottone: "Vai al risultato",
     });
   }
@@ -223,9 +246,9 @@
   $("avanti").addEventListener("click", () => {
     // Un doppio tocco o un doppio Invio non deve saltare il cartellino.
     if (performance.now() - cartellinoDa < 400) return;
-    if (fase === "volata") return pista.salta();
+    if (fase === "volata") return strada.salta();
     if (fase === "foto") {
-      pista.ferma();
+      strada.ferma();
       return mostraRisultato();
     }
     if (ultimoGiro()) return volata();
@@ -249,9 +272,9 @@
     $("riepilogo").replaceChildren(
       ...partita.risposte.map((r, i) => {
         const riga = document.createElement("li");
-        riga.dataset.punti = r.punti;
+        riga.dataset.punti = r.punti ? r.base : 0;
         const [domanda, risposta, punti] = ["small", "span", "b"].map((t) => document.createElement(t));
-        domanda.textContent = DATI.domande[i].breve;
+        domanda.textContent = (r.scatto ? "⚡ " : "") + DATI.domande[i].breve;
         risposta.textContent = r.nome || r.scritto || "nessuna risposta";
         if (!r.nome) risposta.className = "sbagliata";
         punti.textContent = `+${r.punti}`;

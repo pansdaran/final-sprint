@@ -4,13 +4,20 @@ Fasi 1 e 2: dati, riconoscimento, punteggio e flusso completo delle schermate.
 Fase 3: pista con ciclisti, rimescolamento, motoretta e volata con fotofinish.
 Fase 4: D6 (Milano-Sanremo) e D7 (Vuelta).
 Fase 5: audio, anteprima del link condiviso, adattamento agli schermi piccoli.
+La Fuga: tappa in linea al posto del keirin. Prossima modalità: Eliminazione su pista.
+
+## La Fuga
+- Il distacco dal gruppo è `(punti − 5 × domande) × 2` secondi: la risposta comoda tiene il passo.
+- Scatto, una volta a partita: punti doppi da "Mediamente rara" in su, "Facile" invariata, "Comoda" zero.
+- Soglie del piazzamento (1°–5°): 250, 180, 115, 65, 25 punti (`SOGLIE` in `js/punteggio.js`).
 
 Online: https://pansdaran.github.io/final-sprint/
 
 Per giocare in locale basta aprire `index.html` in un browser: non serve un server.
 
 - `index.html`, `css/stile.css`, `js/app.js`: le schermate.
-- `js/pista.js`: ciclisti, motoretta e volata (durate e velocità in cima al file).
+- `js/strada.js`: la Fuga (strada, gruppo, arrivo; durate in cima al file).
+- `js/pista.js`: l'ovale, da riusare per l'Eliminazione.
 - `js/audio.js`: suoni generati dal browser; il pulsante in alto a destra li spegne.
 - `fonts/`: Barlow e Barlow Condensed (licenza OFL).
 - `dati/domande.js`: domande, fasce e alias, da modificare a mano.

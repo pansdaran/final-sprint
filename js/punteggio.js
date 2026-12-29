@@ -15,7 +15,27 @@
   ];
 
   // Punteggio minimo per ciascuna posizione finale, dalla 1ª alla 6ª.
-  const SOGLIE = [230, 165, 105, 60, 25, 0];
+  // Tengono conto dello scatto, che porta il massimo da 350 a 400.
+  const SOGLIE = [250, 180, 115, 65, 25, 0];
+
+  // Scatto, una volta a partita: da "Mediamente rara" in su raddoppia,
+  // "Facile" resta com'è, "Comoda" vale zero.
+  const conScatto = (base) => (base >= 20 ? base * 2 : base >= 10 ? base : 0);
+
+  // Fuga: secondi di vantaggio sul gruppo. La risposta comoda (5) è andare al suo passo.
+  const distaccoSecondi = (punti, risposte) => (punti - 5 * risposte) * 2;
+
+  // Quanti restano a ruota dopo una risposta: più è comune, più sono.
+  const COMPAGNIA = { 50: 0, 35: 2, 20: 4, 10: 7, 5: 12, 0: 0 };
+
+  // 80 -> +1'20"
+  function formattaDistacco(secondi) {
+    const segno = secondi > 0 ? "+" : secondi < 0 ? "−" : "";
+    const s = Math.abs(secondi);
+    const minuti = Math.floor(s / 60);
+    const resto = minuti ? String(s % 60).padStart(2, "0") : String(s);
+    return `${segno}${minuti ? `${minuti}'` : ""}${resto}"`;
+  }
 
   const fascia = (punti) => FASCE.find((f) => f.punti === punti);
 
@@ -27,10 +47,12 @@
     return SOGLIE.findIndex((minimo) => punti * DOMANDE_TOTALI >= minimo * risposte) + 1;
   }
 
-  // Testo da condividere: non svela le risposte.
+  // Testo da condividere: non svela le risposte. ⚡ segna lo scatto.
   function testoCondivisione(punti, risposte) {
-    const quadrati = risposte.map((r) => fascia(r.punti).colore).join("");
-    return `Final Sprint: ${piazzamentoFinale(punti)}° posto, ${punti} punti 🚴\n${quadrati}`;
+    const quadrati = risposte
+      .map((r) => (r.scatto ? "⚡" : "") + fascia(r.punti ? r.base ?? r.punti : 0).colore)
+      .join("");
+    return `Final Sprint · La Fuga: ${piazzamentoFinale(punti)}° posto, ${punti} punti 🚴\n${quadrati}`;
   }
 
   function creaPartita(dati, noti) {
@@ -38,12 +60,17 @@
     const usati = new Set();
     const risposte = [];
     let punti = 0;
+    let scattoUsato = false;
 
-    function chiudi(idDomanda, scritto, nome, valore) {
+    // base: punti della fascia; valore: quelli assegnati (diversi solo con lo scatto).
+    function chiudi(idDomanda, scritto, nome, base, scatta) {
+      const scatto = Boolean(scatta) && !scattoUsato;
+      if (scatto) scattoUsato = true;
+      const valore = scatto ? conScatto(base) : base;
       punti += valore;
       if (nome) usati.add(nome);
-      risposte.push({ idDomanda, scritto, nome, punti: valore });
-      return { esito: nome ? "valida" : "non_valida", nome, punti: valore, fascia: fascia(valore) };
+      risposte.push({ idDomanda, scritto, nome, base, punti: valore, scatto });
+      return { esito: nome ? "valida" : "non_valida", nome, punti: valore, base, scatto, fascia: fascia(base) };
     }
 
     function controllaAperta(idDomanda) {
@@ -55,18 +82,24 @@
     return {
       // Esiti: "valida" e "non_valida" chiudono la domanda;
       // "vuota", "gia_usato" e "serve_citta" permettono di riprovare.
-      rispondi(idDomanda, testo) {
+      rispondi(idDomanda, testo, { scatto = false } = {}) {
         controllaAperta(idDomanda);
         if (!normalizza(testo)) return { esito: "vuota" };
         const trovato = riconosci(idDomanda, testo);
-        if (!trovato) return chiudi(idDomanda, testo, null, 0);
+        if (!trovato) return chiudi(idDomanda, testo, null, 0, scatto);
         if (trovato.serveCitta) return { esito: "serve_citta" };
         if (usati.has(trovato.nome)) return { esito: "gia_usato", nome: trovato.nome };
-        return chiudi(idDomanda, testo, trovato.nome, trovato.punti);
+        return chiudi(idDomanda, testo, trovato.nome, trovato.punti, scatto);
       },
-      tempoScaduto(idDomanda) {
+      tempoScaduto(idDomanda, { scatto = false } = {}) {
         controllaAperta(idDomanda);
-        return chiudi(idDomanda, "", null, 0);
+        return chiudi(idDomanda, "", null, 0, scatto);
+      },
+      get scattoDisponibile() {
+        return !scattoUsato;
+      },
+      get distacco() {
+        return distaccoSecondi(punti, risposte.length);
       },
       get punti() {
         return punti;
@@ -83,7 +116,7 @@
     };
   }
 
-  const api = { DOMANDE_TOTALI, FASCE, SOGLIE, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
+  const api = { DOMANDE_TOTALI, FASCE, SOGLIE, COMPAGNIA, conScatto, distaccoSecondi, formattaDistacco, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
   if (typeof module !== "undefined") module.exports = api;
   else root.Punteggio = api;
 })(this);
