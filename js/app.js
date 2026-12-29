@@ -1,6 +1,6 @@
 // Flusso delle schermate. Regole e punteggio stanno in punteggio.js.
 (function () {
-  const { DATI, NOTI, Punteggio, Strada, Suoni } = window;
+  const { DATI, NOTI, Punteggio, Strada, Pista, Suoni } = window;
   const $ = (id) => document.getElementById(id);
   const totale = DATI.domande.length;
 
@@ -9,12 +9,17 @@
   let scadenza = 0;
   let orologio = null;
   let cartellinoDa = 0;
-  let fase = "domanda"; // domanda, cartellino, volata, foto
+  let fase = "domanda"; // domanda, cartellino, fuori, volata, foto
   let corsa = 0; // cambia a ogni partita: scarta le volate di quelle precedenti
 
-  const strada = Strada.creaStrada($("strada"), {
-    ridotto: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  });
+  const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const strada = Strada.creaStrada($("strada"), { ridotto });
+  const pista = Pista.creaPista($("pista"), { ridotto });
+  // Sugli schermi larghi l'ovale si mette in orizzontale.
+  new ResizeObserver(([voce]) => {
+    const { width, height } = voce.contentRect;
+    if (width && height) pista.orienta(width > height * 1.25 && window.innerWidth >= 700);
+  }).observe($("campo"));
   const ORDINALI = ["primo", "secondo", "terzo", "quarto", "quinto", "sesto"];
   function cronacaArrivo(posizione, distacco) {
     const tipo = Strada.tipoArrivo(posizione, distacco);
@@ -58,7 +63,7 @@
   let ultimoTic = 0;
 
   // Un tocco sulla pista salta l'animazione in corso.
-  $("campo").addEventListener("click", () => strada.salta());
+  $("campo").addEventListener("click", () => modo.palco.salta());
 
   function mostra(id) {
     for (const s of document.querySelectorAll(".schermata")) s.hidden = s.id !== id;
@@ -67,21 +72,151 @@
 
   // ---- Partenza e regole ----
 
+  // ---- Le due gare ----
+  // Ognuna ha la sua grafica (palco), il suo tabellone, la sua cronaca e il suo arrivo.
+
+  const FUGA = {
+    id: "fuga",
+    nome: "La Fuga",
+    palco: strada,
+    svg: "strada",
+    giro: "Tratto",
+    tabellone(chiusi) {
+      const distacco = partita.distacco;
+      $("etichetta-distacco").textContent = distacco > 0 ? "Vantaggio" : distacco < 0 ? "Ritardo" : "Distacco";
+      $("distacco").textContent = distacco ? Punteggio.formattaDistacco(distacco) : "gruppo";
+      $("percorso").setAttribute("width", (280 * chiusi) / totale);
+    },
+    inizia() {
+      $("tratto").textContent = DATI.domande[indice].breve;
+    },
+    chiudi(risposta, titolo, dettaglio) {
+      const aVuoto = risposta.scatto && !risposta.punti;
+      const colpita = !risposta.base; // risposta sbagliata o tempo scaduto
+      strada.aggiorna({
+        distacco: partita.distacco,
+        compagnia: aVuoto ? 0 : Punteggio.COMPAGNIA[risposta.base],
+        foratura: !risposta.punti,
+        testo: Punteggio.formattaDistacco(partita.distacco),
+      });
+      cartellino({
+        punti: risposta.punti ? risposta.base : 0,
+        titolo: aVuoto && !colpita ? "Scatto a vuoto!" : titolo,
+        valore: `+${risposta.punti}`,
+        dettaglio,
+        cronaca: aVuoto && !colpita ? "Era troppo comoda: ti ripassano tutti." : CRONACA[risposta.base],
+        bottone: ultimoGiro() ? "Ultimo chilometro!" : "Prossimo tratto",
+      });
+    },
+    finale: "🔔 Ultimo chilometro!",
+    volata: () => strada.volata(partita.posizioneFinale),
+    posto: () => partita.posizioneFinale,
+    arrivo: () => cronacaArrivo(partita.posizioneFinale, partita.distacco),
+  };
+
+  const stato = () => Punteggio.statoEliminazione(partita.risposte);
+
+  // Il cartello con il conto di cosa serve in questo giro.
+  function contoGiro({ tipo, mancano }) {
+    if (tipo === "lancio") return "giro di lancio";
+    if (tipo === "vittoria") return mancano ? `per vincere: ${mancano} punti` : "hai già vinto";
+    return mancano ? `ti servono ${mancano} punti` : "sei salvo";
+  }
+
+  const ELIMINAZIONE = {
+    id: "eliminazione",
+    nome: "Eliminazione",
+    palco: pista,
+    svg: "pista",
+    giro: "Giro",
+    // chiusi: giri già corsi. Si mostra quanto serve nel prossimo.
+    tabellone(chiusi) {
+      const obiettivo = Punteggio.obiettivoGiro(Math.min(chiusi + 1, totale), partita.punti);
+      const vittoria = obiettivo.tipo === "vittoria";
+      $("etichetta-distacco").textContent = vittoria ? "Per vincere" : obiettivo.mancano ? "Ti servono" : "Sei";
+      $("distacco").textContent = obiettivo.mancano || (vittoria ? "ci sei" : "salvo");
+    },
+    inizia() {
+      const obiettivo = Punteggio.obiettivoGiro(indice + 1, partita.punti);
+      $("tratto").textContent = `${DATI.domande[indice].breve} · ${contoGiro(obiettivo)}`;
+      pista.lampeggia(obiettivo.tipo !== "lancio" && obiettivo.mancano > 0);
+      if (obiettivo.tipo === "restare") Suoni.suona("campana");
+    },
+    chiudi(risposta, titolo, dettaglio) {
+      const ora = stato();
+      const giro = indice + 1;
+      const prossimo = Punteggio.obiettivoGiro(giro + 1, partita.punti);
+      const taglio = Boolean(Punteggio.SOGLIE_ELIMINAZIONE[giro]);
+      const inGara = pista.ordine.length - (taglio ? 1 : 0);
+      const uscente = pista.giro({
+        esce: ora.eliminato ? "tu" : taglio ? "avversario" : null,
+        posto: Punteggio.postoInFila(prossimo, partita.punti, inGara),
+      });
+      pista.lampeggia(false);
+      const comune = { punti: risposta.punti ? risposta.base : 0, valore: `+${risposta.punti}`, dettaglio };
+      if (ora.eliminato) {
+        fase = "fuori";
+        $("etichetta-distacco").textContent = "Arrivo";
+        $("distacco").textContent = `${ora.posto}°`;
+        return cartellino({
+          ...comune,
+          titolo: "Fuori gara!",
+          valore: `${ora.posto}° posto`,
+          dettaglio: `${dettaglio ? `${dettaglio} · ` : ""}+${risposta.punti}`,
+          cronaca: `Ti servivano ${ora.soglia} punti: sei a ${ora.punti}.`,
+          bottone: "Vai al risultato",
+        });
+      }
+      let cronaca = "Giro di lancio: non esce nessuno.";
+      if (uscente) cronaca = `Resti in gara: esce la maglia ${uscente}.`;
+      if (ultimoGiro()) cronaca = "Siete in due: si decide in volata.";
+      cartellino({
+        ...comune,
+        titolo: risposta.scatto && !risposta.punti && risposta.base ? "Scatto a vuoto!" : titolo,
+        cronaca,
+        bottone: ultimoGiro() ? "Volata finale!" : "Prossimo giro",
+      });
+    },
+    finale: "🔔 Ultimo giro!",
+    volata: () => pista.volata(stato().posto === 1),
+    posto: () => stato().posto,
+    arrivo: () => (stato().posto === 1 ? "Vinci la volata a due!" : "Secondo per un soffio."),
+  };
+
+  const MODI = { fuga: FUGA, eliminazione: ELIMINAZIONE };
+  let modo = FUGA;
+
+  // ---- Partenza e regole ----
+
+  function mostraRegole() {
+    $("regole-titolo").textContent = modo.nome;
+    for (const elenco of document.querySelectorAll("#regole ul")) elenco.hidden = elenco.dataset.modo !== modo.id;
+    mostra("regole");
+  }
+
   $("modulo-partenza").addEventListener("submit", (e) => {
     e.preventDefault();
     $("nickname").blur();
-    mostra("regole");
+    modo = MODI[e.submitter?.value] || FUGA;
+    mostraRegole();
   });
 
   $("regole-giri").textContent = totale;
-  $("regole-secondi").textContent = DATI.secondiPerRisposta;
+  for (const posto of document.querySelectorAll(".secondi")) posto.textContent = DATI.secondiPerRisposta;
+  for (const bottone of document.querySelectorAll(".cambia")) bottone.addEventListener("click", () => mostra("partenza"));
 
   $("via").addEventListener("click", () => {
     partita = Punteggio.creaPartita(DATI, NOTI);
     indice = 0;
     mostra("gara");
     corsa += 1;
-    strada.reset();
+    $("gara").dataset.modo = modo.id;
+    $("etichetta-giro").textContent = modo.giro;
+    for (const gara of Object.values(MODI)) {
+      gara.palco.ferma();
+      $(gara.svg).toggleAttribute("hidden", gara !== modo);
+    }
+    modo.palco.reset();
     iniziaGiro();
   });
 
@@ -90,10 +225,7 @@
   function aggiornaTabellone(chiusi) {
     $("giro").textContent = `${indice + 1}/${totale}`;
     $("punti").textContent = partita.punti;
-    const distacco = partita.distacco;
-    $("etichetta-distacco").textContent = distacco > 0 ? "Vantaggio" : distacco < 0 ? "Ritardo" : "Distacco";
-    $("distacco").textContent = distacco ? Punteggio.formattaDistacco(distacco) : "gruppo";
-    $("percorso").setAttribute("width", (280 * chiusi) / totale);
+    modo.tabellone(chiusi);
   }
 
   function mostraScatto() {
@@ -111,14 +243,14 @@
     aggiornaTabellone(indice);
     scatto = false;
     mostraScatto();
-    $("tratto").textContent = `${DATI.domande[indice].breve}`;
     $("domanda").textContent = DATI.domande[indice].testo;
     $("avviso").textContent = "";
     fase = "domanda";
     $("cartellino").hidden = true;
     $("quesito").hidden = false;
-    strada.salta();
-    strada.andatura("piano");
+    modo.palco.salta();
+    modo.palco.andatura("piano");
+    modo.inizia();
     $("risposta").value = "";
     $("risposta").disabled = false;
     $("sprint").disabled = false;
@@ -206,34 +338,18 @@
     $("sprint").disabled = true;
     $("avviso").textContent = "";
     aggiornaTabellone(indice + 1);
-
-    const aVuoto = risposta.scatto && !risposta.punti;
-    const colpita = !risposta.base; // risposta sbagliata o tempo scaduto
-    strada.andatura("normale");
-    strada.aggiorna({
-      distacco: partita.distacco,
-      compagnia: aVuoto ? 0 : Punteggio.COMPAGNIA[risposta.base],
-      foratura: !risposta.punti,
-      testo: Punteggio.formattaDistacco(partita.distacco),
-    });
+    modo.palco.andatura("normale");
     Suoni.suona(risposta.punti ? "punti" : "zero", risposta.base);
-    cartellino({
-      punti: risposta.punti ? risposta.base : 0,
-      titolo: aVuoto && !colpita ? "Scatto a vuoto!" : `${risposta.scatto && risposta.punti ? "⚡ " : ""}${titolo}`,
-      valore: `+${risposta.punti}`,
-      dettaglio,
-      cronaca: aVuoto && !colpita ? "Era troppo comoda: ti ripassano tutti." : CRONACA[risposta.base],
-      bottone: ultimoGiro() ? "Ultimo chilometro!" : "Prossimo tratto",
-    });
+    modo.chiudi(risposta, `${risposta.scatto && risposta.punti ? "⚡ " : ""}${titolo}`, dettaglio);
   }
 
   async function volata() {
     fase = "volata";
     const questa = corsa;
-    cartellino({ punti: "volata", titolo: "🔔 Ultimo chilometro!", valore: "Volata!", bottone: "Salta" });
+    cartellino({ punti: "volata", titolo: modo.finale, valore: "Volata!", bottone: "Salta" });
     Suoni.suona("campana");
     Suoni.suona("volata");
-    await strada.volata(partita.posizioneFinale);
+    await modo.volata();
     if (questa !== corsa) return;
     Suoni.suona("foto");
     fase = "foto";
@@ -241,12 +357,12 @@
     void $("lampo").offsetWidth; // fa ripartire l'animazione
     $("lampo").classList.add("scatta");
     $("etichetta-distacco").textContent = "Arrivo";
-    $("distacco").textContent = `${partita.posizioneFinale}°`;
+    $("distacco").textContent = `${modo.posto()}°`;
     cartellino({
       punti: "volata",
       titolo: "Fotofinish!",
-      valore: `${partita.posizioneFinale}° posto`,
-      cronaca: cronacaArrivo(partita.posizioneFinale, partita.distacco),
+      valore: `${modo.posto()}° posto`,
+      cronaca: modo.arrivo(),
       bottone: "Vai al risultato",
     });
   }
@@ -254,9 +370,9 @@
   $("avanti").addEventListener("click", () => {
     // Un doppio tocco o un doppio Invio non deve saltare il cartellino.
     if (performance.now() - cartellinoDa < 400) return;
-    if (fase === "volata") return strada.salta();
-    if (fase === "foto") {
-      strada.ferma();
+    if (fase === "volata") return modo.palco.salta();
+    if (fase === "foto" || fase === "fuori") {
+      modo.palco.ferma();
       return mostraRisultato();
     }
     if (ultimoGiro()) return volata();
@@ -267,14 +383,16 @@
   // ---- Risultato ----
 
   function testoDaCondividere() {
-    const testo = Punteggio.testoCondivisione(partita.punti, partita.risposte);
+    const testo = Punteggio.testoCondivisione(partita.punti, partita.risposte, modo.id);
     return DATI.indirizzo ? `${testo}\n${DATI.indirizzo}` : testo;
   }
 
   function mostraRisultato() {
     const nickname = $("nickname").value.trim();
-    $("esito-nome").textContent = nickname ? `${nickname}, ecco il tuo arrivo` : "Traguardo!";
-    $("esito-posto").textContent = `${partita.posizioneFinale}° posto`;
+    const fuori = modo === ELIMINAZIONE && stato().eliminato;
+    const titolo = fuori ? `fuori al ${stato().giro}° giro` : "ecco il tuo arrivo";
+    $("esito-nome").textContent = nickname ? `${nickname}, ${titolo}` : fuori ? `Fuori al ${stato().giro}° giro` : "Traguardo!";
+    $("esito-posto").textContent = `${modo.posto()}° posto`;
     $("esito-punti").textContent = `${partita.punti} punti`;
 
     $("riepilogo").replaceChildren(
@@ -315,7 +433,7 @@
     }
   });
 
-  $("rigioca").addEventListener("click", () => mostra("regole"));
+  $("rigioca").addEventListener("click", mostraRegole);
 
   // ---- Tastiera del telefono ----
   // L'altezza segue lo spazio visibile: la pista si rimpicciolisce mentre si scrive.

@@ -1,6 +1,9 @@
-// La pista: ciclisti in fila, rimescolamento, motoretta e volata.
+// L'Eliminazione: sei in fila sull'ovale, l'ultimo esce, volata a due.
 // Le coordinate sono quelle dell'ovale verticale disegnato in index.html (200 x 320).
 (function (root) {
+  const Ciclista = typeof module !== "undefined" ? require("./ciclista.js") : root.Ciclista;
+  const { MAGLIE, crea, disegnaCiclista } = Ciclista;
+
   const RAGGIO = 68;
   const RETTILINEO = 120;
   const CURVA = Math.PI * RAGGIO;
@@ -9,17 +12,16 @@
   const ARRIVO = 80;
 
   const RIVALI = ["bianca", "nera", "blu", "gialla", "verde"];
-  const MAGLIE = { tu: "#FF2E7E", bianca: "#FFFFFF", nera: "#15101A", blu: "#2D6CDF", gialla: "#FFD500", verde: "#1F9E5A" };
 
-  const DISTACCO = 27; // tra un ciclista e il successivo, in fila
-  const VELOCITA = { piano: 24, normale: 60 };
-  const DURATA_RIMESCOLAMENTO = 2400;
-  const DURATA_SFILATA = 2200;
-  const DURATA_SCATTO = 3600; // dalla campana agli ultimi metri
-  const DURATA_RALLENTATORE = 2000;
-  const ULTIMI_METRI = 0.9; // quota della volata dopo cui si rallenta
-  const DISTACCO_ARRIVO = 8;
-  const CORSIE = [-21, -12.6, -4.2, 4.2, 12.6, 21];
+  const SCALA = 0.85;
+  const DISTACCO = 35; // tra un ciclista e il successivo, in fila
+  const VELOCITA = { piano: 34, normale: 70 };
+  const DURATA_CAMBIO = 1400;
+  const DURATA_USCITA = 1500;
+  const DURATA_SCATTO = 3800; // dalla campana agli ultimi metri
+  const DURATA_RALENTI = 2800;
+  const ULTIMI_METRI = 0.85; // quota della volata dopo cui si rallenta
+  const DISTACCO_ARRIVO = 10;
 
   const morbido = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const limita = (t) => Math.min(1, Math.max(0, t));
@@ -58,75 +60,44 @@
   }
 
   // Traiettorie della volata. partenze: distanza attuale di ciascuno; ordine: l'arrivo.
+  // Ci si affianca, e il distacco compare solo negli ultimi metri.
   // La funzione restituita dà la distanza di un ciclista per tau da 0 (campana) a 1 (foto).
-  function pianoVolata(partenze, ordine, casuale = Math.random) {
+  function pianoVolata(partenze, ordine) {
     const testa = Math.max(...Object.values(partenze));
     // Primo passaggio sulla linea dopo almeno un giro scarso.
     const linea = ARRIVO + Math.ceil((testa + 0.8 * GIRO - ARRIVO) / GIRO) * GIRO;
-    const spinta = {};
-    ordine.forEach((id) => (spinta[id] = casuale() * 2 - 1));
     return {
       linea,
       distanza(id, tau) {
         const t = limita(tau);
-        const meta = linea - ordine.indexOf(id) * DISTACCO_ARRIVO;
-        const avanzamento = t ** 1.2 + spinta[id] * 0.035 * Math.sin(Math.PI * t) ** 2;
-        return partenze[id] + (meta - partenze[id]) * avanzamento;
+        const posto = ordine.indexOf(id);
+        const comune = testa + (linea - testa) * t ** 1.1;
+        const inCoda = (partenze[id] - testa) * (1 - morbido(limita(t / 0.3)));
+        // Spalla a spalla: ci si supera di poco prima del colpo di reni.
+        const dondolio = Math.sin(t * 18 + posto * Math.PI) * 3 * (1 - t ** 4) * Math.sin(Math.PI * t);
+        return comune + inCoda + dondolio - posto * DISTACCO_ARRIVO * t ** 10;
       },
     };
   }
 
   // ---- Disegno ----
 
-  const NS = "http://www.w3.org/2000/svg";
-
-  function crea(nome, attributi = {}) {
-    const elemento = document.createElementNS(NS, nome);
-    for (const [k, v] of Object.entries(attributi)) elemento.setAttribute(k, v);
-    return elemento;
-  }
-
-  // Ciclista visto dall'alto, rivolto verso destra.
-  function disegnaCiclista(maglia) {
-    const g = crea("g");
-    g.append(
-      crea("rect", { x: -12, y: -1.2, width: 8, height: 2.4, rx: 1.2, fill: "#1A0A1E" }),
-      crea("rect", { x: 5, y: -1.2, width: 8, height: 2.4, rx: 1.2, fill: "#1A0A1E" }),
-      crea("path", { d: "M-6 0H9", stroke: "#1A0A1E", "stroke-width": 1.2 }),
-      crea("path", { d: "M1 -3.2L8 -2.4M1 3.2L8 2.4", stroke: "#1A0A1E", "stroke-width": 1.4, fill: "none" }),
-      crea("ellipse", { cx: -1, cy: 0, rx: 6.5, ry: 4.3, fill: maglia, stroke: "#1A0A1E", "stroke-width": 1 }),
-      crea("circle", { cx: 5.5, cy: 0, r: 3, fill: maglia, stroke: "#FFF4E0", "stroke-width": 0.9 })
-    );
-    return g;
-  }
-
-  function disegnaMotoretta() {
-    const g = crea("g");
-    g.append(
-      crea("rect", { x: -13, y: -2, width: 8, height: 4, rx: 2, fill: "#1A0A1E" }),
-      crea("rect", { x: 7, y: -2, width: 8, height: 4, rx: 2, fill: "#1A0A1E" }),
-      crea("rect", { x: -9, y: -5, width: 19, height: 10, rx: 5, fill: "#B9C4D0", stroke: "#1A0A1E" }),
-      crea("path", { d: "M7 -7V7", stroke: "#1A0A1E", "stroke-width": 1.6 }),
-      crea("circle", { cx: -1, cy: 0, r: 4, fill: "#3D1C44", stroke: "#FFF4E0" })
-    );
-    return g;
-  }
-
   function creaPista(svg, { casuale = Math.random, ridotto = false } = {}) {
     const scena = svg.querySelector("#scena");
     const gruppo = svg.querySelector("#corridori");
     const ids = ["tu", ...RIVALI];
 
-    const motoretta = disegnaMotoretta();
-    gruppo.append(motoretta);
+    // L'alone rosso che pulsa quando rischi di uscire.
+    const alone = crea("circle", { r: 17, fill: "none", stroke: "#FF3B3B", "stroke-width": 3 });
+    gruppo.append(alone);
     const figure = {};
     // Il giocatore è disegnato per ultimo, sopra gli altri.
     for (const id of [...RIVALI, "tu"]) {
-      figure[id] = disegnaCiclista(MAGLIE[id]);
-      gruppo.append(figure[id]);
+      figure[id] = disegnaCiclista(MAGLIE[id], MAGLIE[id]);
+      gruppo.append(figure[id].g);
     }
     const freccia = crea("path", {
-      d: "M0 -11L-6.5 -21H6.5Z",
+      d: "M0 -19L-6.5 -29H6.5Z",
       fill: "#FF2E7E",
       stroke: "#FFF4E0",
       "stroke-width": 1.6,
@@ -137,29 +108,29 @@
     let orizzontale = false;
     let inquadratura = 0; // 0 = tutta la pista, 1 = primo piano sull'arrivo
     let testa = ARRIVO;
+    let tempo = 0;
     let velocita = VELOCITA.piano;
     let obiettivo = VELOCITA.piano;
+    let fila = []; // chi è in gara, dal primo all'ultimo
     let posti = {}; // posto in fila di ciascuno: 0 = primo
     let cambio = null; // rimescolamento in corso
-    let sfilata = null; // null, millisecondi trascorsi, oppure DURATA_SFILATA (uscita)
+    let uscita = null; // eliminazione in corso
+    const fuori = new Set(); // chi è già uscito di scena
+    let rischio = false;
     let volata = null;
     let quadro = null;
     let precedente = null;
 
-    function metti(figura, s, laterale) {
-      const p = punto(s, laterale);
-      figura.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${p.angolo})`);
-      return p;
-    }
+    const postiDa = (ordine) => Object.fromEntries(ordine.map((id, i) => [id, i]));
 
     function inquadra() {
       // In orizzontale la scena è ruotata di 90°, con l'arrivo sul rettilineo in basso.
       const [larghezza, altezza] = orizzontale ? [320, 200] : [200, 320];
       scena.setAttribute("transform", orizzontale ? "translate(320 0) rotate(90)" : "");
-      const linea = punto(ARRIVO - 18);
+      const linea = punto(ARRIVO - 34);
       const centro = orizzontale ? { x: 320 - linea.y, y: linea.x } : linea;
-      const zoom = 1 - 0.5 * morbido(inquadratura);
       const q = morbido(inquadratura);
+      const zoom = 1 - 0.42 * q;
       const cx = larghezza / 2 + (centro.x - larghezza / 2) * q;
       const cy = altezza / 2 + (centro.y - altezza / 2) * q;
       svg.setAttribute(
@@ -169,18 +140,20 @@
     }
 
     function disegna() {
-      let giocatore;
-      for (const id of ids) {
+      ids.forEach((id, i) => {
+        const figura = figure[id].g;
+        figura.style.display = fuori.has(id) ? "none" : "";
+        if (fuori.has(id)) return;
         let s;
-        let laterale;
+        let laterale = 0;
+        let opacita = 1;
         if (volata) {
           s = volata.piano.distanza(id, volata.tau);
           laterale = volata.corsie[id] * morbido(limita(volata.tau / 0.3));
         } else {
           let posto = posti[id];
-          laterale = 0;
           if (cambio) {
-            const t = morbido(limita(cambio.trascorso / DURATA_RIMESCOLAMENTO));
+            const t = morbido(limita(cambio.trascorso / DURATA_CAMBIO));
             const da = cambio.da[id];
             const a = cambio.a[id];
             posto = da + (a - da) * t;
@@ -188,40 +161,65 @@
             laterale = Math.sign(da - a) * Math.sin(Math.PI * t) * (9 + 2 * Math.abs(da - a));
           }
           s = testa - posto * DISTACCO;
+          if (uscita && uscita.id === id) {
+            // Chi esce si stacca e risale la curva.
+            const t = limita(uscita.trascorso / DURATA_USCITA);
+            s -= 45 * t;
+            laterale += 34 * morbido(t);
+            opacita = 1 - limita((t - 0.55) / 0.45);
+          }
         }
-        const p = metti(figure[id], s, laterale);
-        if (id === "tu") giocatore = p;
-      }
-      freccia.setAttribute("transform", `translate(${giocatore.x} ${giocatore.y}) rotate(${orizzontale ? -90 : 0}) scale(${1 - 0.45 * morbido(inquadratura)})`);
+        const p = punto(s, laterale);
+        figura.style.opacity = opacita;
+        figura.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${p.angolo + 90}) scale(${SCALA})`);
+        figure[id].pedala(s / 8 + i * 1.3);
+        if (id === "tu") {
+          freccia.style.opacity = opacita;
+          freccia.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${orizzontale ? -90 : 0}) scale(${1 - 0.45 * morbido(inquadratura)})`);
+          const battito = ridotto ? 0.5 : Math.abs(Math.sin(tempo / 220));
+          alone.setAttribute("transform", `translate(${p.x} ${p.y})`);
+          alone.setAttribute("opacity", 0.3 + 0.7 * battito);
+        }
+      });
+      freccia.style.display = fuori.has("tu") ? "none" : "";
+      alone.style.display = rischio && !fuori.has("tu") && !volata ? "" : "none";
+    }
 
-      // La motoretta guida la fila; sfilandosi scende verso il centro e svanisce.
-      const fuori = sfilata === null ? 0 : limita(sfilata / DURATA_SFILATA);
-      motoretta.style.display = volata || fuori === 1 ? "none" : "";
-      motoretta.style.opacity = 1 - limita((fuori - 0.5) * 2);
-      metti(motoretta, testa + 33 - 20 * fuori, -38 * morbido(fuori));
+    function chiudiCambio() {
+      if (!cambio) return;
+      posti = cambio.a;
+      cambio = null;
+    }
+
+    function chiudiUscita() {
+      chiudiCambio();
+      if (!uscita) return;
+      fuori.add(uscita.id);
+      uscita = null;
     }
 
     function avanza(ms) {
+      tempo += ms;
       velocita += (obiettivo - velocita) * Math.min(1, ms / 350);
       if (volata) {
         if (volata.tau < 1) {
           const lento = volata.tau >= ULTIMI_METRI;
-          volata.tau = Math.min(
-            1,
-            volata.tau + (ms * (lento ? 1 - ULTIMI_METRI : ULTIMI_METRI)) / (lento ? DURATA_RALLENTATORE : DURATA_SCATTO)
-          );
+          const passo = lento ? (1 - ULTIMI_METRI) / DURATA_RALENTI : ULTIMI_METRI / DURATA_SCATTO;
+          volata.tau = Math.min(1, volata.tau + ms * passo);
           if (volata.tau >= 1) volata.fine();
         }
-        const primoPiano = volata.tau > ULTIMI_METRI - 0.06 ? 1 : 0;
-        inquadratura = limita(inquadratura + ((primoPiano ? 1 : -1) * ms) / 700);
+        inquadratura = limita(inquadratura + ((volata.tau > ULTIMI_METRI - 0.06 ? 1 : -1) * ms) / 700);
         return;
       }
       if (!ridotto) testa += (velocita * ms) / 1000;
+      // Prima si va in coda, poi si esce.
       if (cambio) {
         cambio.trascorso += ms;
-        if (cambio.trascorso >= DURATA_RIMESCOLAMENTO) chiudiCambio();
+        if (cambio.trascorso >= DURATA_CAMBIO) chiudiCambio();
+      } else if (uscita) {
+        uscita.trascorso += ms;
+        if (uscita.trascorso >= DURATA_USCITA) chiudiUscita();
       }
-      if (sfilata !== null && sfilata < DURATA_SFILATA) sfilata = Math.min(DURATA_SFILATA, sfilata + ms);
     }
 
     function ciclo(ora) {
@@ -238,21 +236,15 @@
       disegna();
     }
 
-    function chiudiCambio() {
-      if (!cambio) return;
-      posti = cambio.a;
-      cambio = null;
-    }
-
-    const postiDa = (ordine) => Object.fromEntries(ordine.map((id, i) => [id, i]));
-
     return {
       reset() {
-        // Alla partenza il giocatore è in coda, davanti i rivali a caso.
-        posti = postiDa(ordineDopo(6, casuale));
-        testa = ARRIVO + DISTACCO;
+        fila = ordineDopo(4, casuale);
+        posti = postiDa(fila);
+        testa = ARRIVO + 2 * DISTACCO;
         velocita = obiettivo = VELOCITA.piano;
-        cambio = sfilata = volata = null;
+        cambio = uscita = volata = null;
+        fuori.clear();
+        rischio = false;
         inquadratura = 0;
         precedente = null;
         cancelAnimationFrame(quadro);
@@ -262,35 +254,38 @@
       andatura(nome) {
         obiettivo = VELOCITA[nome];
       },
-      rimescola(posizione) {
-        chiudiCambio();
-        cambio = { da: posti, a: postiDa(ordineDopo(posizione, casuale)), trascorso: 0 };
-        if (ridotto) chiudiCambio();
+      lampeggia(valore) {
+        rischio = valore;
       },
-      sfilaMotoretta() {
-        if (sfilata === null) sfilata = ridotto ? DURATA_SFILATA : 0;
+      // esce: null, "tu" o "avversario" (uno a caso). posto: dove va il giocatore (0 = primo).
+      // Restituisce chi esce.
+      giro({ esce, posto }) {
+        chiudiUscita();
+        const rivali = fila.filter((id) => id !== "tu");
+        const uscente = esce === "avversario" ? rivali[Math.floor(casuale() * rivali.length)] : esce;
+        const restano = mescola(rivali.filter((id) => id !== uscente), casuale);
+        if (uscente !== "tu") restano.splice(Math.max(0, Math.min(posto, restano.length)), 0, "tu");
+        fila = restano;
+        cambio = { da: posti, a: postiDa(uscente ? [...restano, uscente] : restano), trascorso: 0 };
+        if (uscente) uscita = { id: uscente, trascorso: 0 };
+        if (ridotto) chiudiUscita();
+        return uscente;
       },
-      // La promessa si risolve sul fotofinish.
-      volata(posizione) {
-        chiudiCambio();
-        const ordine = ordineDopo(posizione, casuale);
-        const corsie = mescola(CORSIE, casuale);
-        const partenze = Object.fromEntries(ids.map((id) => [id, testa - posti[id] * DISTACCO]));
+      // La volata a due; la promessa si risolve sul fotofinish.
+      volata(vinci) {
+        chiudiUscita();
+        const rivale = fila.find((id) => id !== "tu");
+        const ordine = vinci ? ["tu", rivale] : [rivale, "tu"];
+        const corsie = mescola([-11, 11], casuale);
+        const partenze = Object.fromEntries(ordine.map((id) => [id, testa - posti[id] * DISTACCO]));
         return new Promise((risolvi) => {
-          volata = {
-            tau: 0,
-            piano: pianoVolata(partenze, ordine, casuale),
-            corsie: Object.fromEntries(ids.map((id, i) => [id, corsie[i]])),
-            ordine,
-            fine: risolvi,
-          };
+          volata = { tau: 0, piano: pianoVolata(partenze, ordine), corsie: { [ordine[0]]: corsie[0], [ordine[1]]: corsie[1] }, ordine, fine: risolvi };
           if (ridotto) this.salta();
         });
       },
       // Porta subito a termine l'animazione in corso.
       salta() {
-        chiudiCambio();
-        if (sfilata !== null) sfilata = DURATA_SFILATA;
+        chiudiUscita();
         if (volata && volata.tau < 1) {
           volata.tau = 1;
           inquadratura = 1;
@@ -301,16 +296,15 @@
       orienta(valore) {
         if (valore === orizzontale) return;
         orizzontale = valore;
-        if (Object.keys(posti).length) ridisegna();
+        if (fila.length) ridisegna();
         else inquadra();
       },
       ferma() {
         cancelAnimationFrame(quadro);
       },
-      // Ordine attuale in pista, dal primo all'ultimo.
+      // Chi è in gara, dal primo all'ultimo (dopo la volata, l'ordine di arrivo).
       get ordine() {
-        if (volata) return [...volata.ordine];
-        return [...ids].sort((a, b) => posti[a] - posti[b]);
+        return volata ? [...volata.ordine] : [...fila];
       },
     };
   }

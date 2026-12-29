@@ -62,12 +62,45 @@
     return SOGLIE.findIndex((minimo) => punti * DOMANDE_TOTALI >= minimo * risposte) + 1;
   }
 
-  // Testo da condividere: non svela le risposte. ⚡ segna lo scatto.
-  function testoCondivisione(punti, risposte) {
+  // Eliminazione: punti totali richiesti dopo un giro per restare in gara.
+  // I primi due giri sono di lancio; all'ultimo si fa la volata a due.
+  const SOGLIE_ELIMINAZIONE = { 3: 25, 4: 45, 5: 70, 6: 100 };
+  const SOGLIA_VITTORIA = 150;
+
+  // Come va la gara dopo le risposte date: chi esce al 3° giro è 6°, al 6° è 3°.
+  function statoEliminazione(risposte) {
+    let punti = 0;
+    for (let giro = 1; giro <= risposte.length; giro++) {
+      punti += risposte[giro - 1].punti;
+      const soglia = SOGLIE_ELIMINAZIONE[giro];
+      if (soglia && punti < soglia) return { finita: true, eliminato: true, giro, posto: 9 - giro, punti, soglia };
+    }
+    if (risposte.length < DOMANDE_TOTALI) return { finita: false, eliminato: false, punti };
+    return { finita: true, eliminato: false, posto: punti >= SOGLIA_VITTORIA ? 1 : 2, punti };
+  }
+
+  // Cosa serve nel giro che sta per cominciare.
+  function obiettivoGiro(giro, punti) {
+    const tipo = giro >= DOMANDE_TOTALI ? "vittoria" : SOGLIE_ELIMINAZIONE[giro] ? "restare" : "lancio";
+    const soglia = tipo === "vittoria" ? SOGLIA_VITTORIA : SOGLIE_ELIMINAZIONE[giro] || SOGLIE_ELIMINAZIONE[3];
+    return { tipo, soglia, mancano: Math.max(0, soglia - punti) };
+  }
+
+  // Posto in fila (0 = primo): meno margine hai, più sei in coda.
+  function postoInFila({ soglia, mancano }, punti, inGara) {
+    if (!mancano) return punti - soglia >= 20 ? 0 : 1;
+    return mancano <= 10 ? Math.floor(inGara / 2) : inGara - 1;
+  }
+
+  // Testo da condividere: non svela le risposte. ⚡ segna lo scatto, ❌ l'eliminazione.
+  function testoCondivisione(punti, risposte, modo = "fuga") {
     const quadrati = risposte
       .map((r) => (r.scatto ? "⚡" : "") + fascia(r.punti ? r.base ?? r.punti : 0).colore)
       .join("");
-    return `Final Sprint · La Fuga: ${piazzamentoFinale(punti)}° posto, ${punti} punti 🚴\n${quadrati}`;
+    const stato = modo === "eliminazione" ? statoEliminazione(risposte) : null;
+    const gara = stato ? "Eliminazione" : "La Fuga";
+    const posto = stato ? stato.posto : piazzamentoFinale(punti);
+    return `Final Sprint · ${gara}: ${posto}° posto, ${punti} punti 🚴\n${quadrati}${stato?.eliminato ? "❌" : ""}`;
   }
 
   function creaPartita(dati, noti) {
@@ -131,7 +164,7 @@
     };
   }
 
-  const api = { DOMANDE_TOTALI, FASCE, SOGLIE, COMPAGNIA, conScatto, nuovoDistacco, formattaDistacco, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
+  const api = { SOGLIE_ELIMINAZIONE, SOGLIA_VITTORIA, statoEliminazione, obiettivoGiro, postoInFila, DOMANDE_TOTALI, FASCE, SOGLIE, COMPAGNIA, conScatto, nuovoDistacco, formattaDistacco, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
   if (typeof module !== "undefined") module.exports = api;
   else root.Punteggio = api;
 })(this);

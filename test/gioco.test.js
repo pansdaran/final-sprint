@@ -267,3 +267,36 @@ test("strada: che arrivo è", () => {
   assert.equal(Strada.tipoArrivo(3, -20), "gruppo"); // rientra
   assert.equal(Strada.tipoArrivo(6, -60), "staccato");
 });
+
+const risposteDa = (punti) => punti.map((p) => ({ punti: p, nome: "segreto" }));
+
+test("eliminazione: soglie, piazzamento e fine della gara", () => {
+  const stato = (punti) => P.statoEliminazione(risposteDa(punti));
+  assert.equal(stato([0, 0]).finita, false); // giri di lancio
+  assert.deepEqual([stato([5, 5, 5]).posto, stato([5, 5, 5]).giro], [6, 3]); // solo comode
+  assert.equal(stato([10, 10, 10, 10]).posto, 5); // solo facili
+  assert.equal(stato([35, 5, 5, 5, 5]).posto, 4);
+  assert.equal(stato([20, 20, 20, 20, 5, 5]).posto, 3);
+  assert.equal(stato([20, 20, 20, 20, 20, 20, 20]).posto, 2);
+  assert.equal(stato([35, 35, 20, 20, 20, 10, 10]).posto, 1);
+  assert.equal(stato([50, 50, 50, 0, 0, 0, 0]).posto, 1); // 150 punti
+  assert.equal(stato([10, 10, 5]).finita, false); // 25 punti: resta
+});
+
+test("eliminazione: cosa serve e posto in fila", () => {
+  assert.deepEqual(P.obiettivoGiro(1, 0), { tipo: "lancio", soglia: 25, mancano: 25 });
+  assert.deepEqual(P.obiettivoGiro(4, 30), { tipo: "restare", soglia: 45, mancano: 15 });
+  assert.deepEqual(P.obiettivoGiro(7, 160), { tipo: "vittoria", soglia: 150, mancano: 0 });
+  const posto = (giro, punti, inGara) => P.postoInFila(P.obiettivoGiro(giro, punti), punti, inGara);
+  assert.equal(posto(4, 100, 5), 0);
+  assert.equal(posto(4, 50, 5), 1);
+  assert.equal(posto(4, 40, 5), 2);
+  assert.equal(posto(4, 20, 5), 4); // in coda
+});
+
+test("eliminazione: testo di condivisione", () => {
+  assert.equal(
+    P.testoCondivisione(15, risposteDa([5, 5, 5]), "eliminazione"),
+    "Final Sprint · Eliminazione: 6° posto, 15 punti 🚴\n⬜⬜⬜❌"
+  );
+});

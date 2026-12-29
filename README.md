@@ -4,7 +4,12 @@ Fasi 1 e 2: dati, riconoscimento, punteggio e flusso completo delle schermate.
 Fase 3: pista con ciclisti, rimescolamento, motoretta e volata con fotofinish.
 Fase 4: D6 (Milano-Sanremo) e D7 (Vuelta).
 Fase 5: audio, anteprima del link condiviso, adattamento agli schermi piccoli.
-La Fuga: tappa in linea al posto del keirin. Prossima modalità: Eliminazione su pista.
+Due gare: La Fuga (tappa in linea) ed Eliminazione (su pista).
+
+## L'Eliminazione
+- Sei in pista, due giri di lancio; dal 3° al 6° esce l'ultimo, al 7° volata a due.
+- Punti totali per restare: 25, 45, 70, 100; per vincere 150 (`SOGLIE_ELIMINAZIONE` in `js/punteggio.js`).
+- Chi esce al 3° giro è 6°, al 4° è 5°, al 5° è 4°, al 6° è 3°; la partita si ferma lì.
 
 ## La Fuga
 - Vantaggio: Rarissima +1'30", Rara +1'00", Mediamente rara +30" (doppi con lo scatto).
@@ -21,7 +26,8 @@ Per giocare in locale basta aprire `index.html` in un browser: non serve un serv
 
 - `index.html`, `css/stile.css`, `js/app.js`: le schermate.
 - `js/strada.js`: la Fuga (strada, gruppo, arrivo; durate in cima al file).
-- `js/pista.js`: l'ovale, da riusare per l'Eliminazione.
+- `js/pista.js`: l'Eliminazione sull'ovale.
+- `js/ciclista.js`: il disegno del corridore, comune alle due gare.
 - `js/audio.js`: suoni generati dal browser; il pulsante in alto a destra li spegne.
 - `fonts/`: Barlow e Barlow Condensed (licenza OFL).
 - `dati/domande.js`: domande, fasce e alias, da modificare a mano.

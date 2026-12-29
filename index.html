@@ -34,28 +34,40 @@
       <form id="modulo-partenza">
         <label for="nickname">Il tuo nickname</label>
         <input id="nickname" type="text" maxlength="20" autocomplete="off" enterkeyhint="go">
-        <button type="submit" class="modalita">La Fuga<small>Tappa in linea: scappa dal gruppo</small></button>
-        <button type="button" class="modalita" disabled>Eliminazione<small>Su pista · in arrivo</small></button>
+        <button type="submit" class="modalita" value="fuga">La Fuga<small>Tappa in linea: scappa dal gruppo</small></button>
+        <button type="submit" class="modalita" value="eliminazione">Eliminazione<small>Su pista: a ogni giro esce l'ultimo</small></button>
       </form>
     </section>
 
     <section id="regole" class="schermata centrata" hidden>
-      <h2>La Fuga</h2>
-      <ul>
+      <h2 id="regole-titolo"></h2>
+      <ul data-modo="fuga">
         <li>Una tappa in <span id="regole-giri"></span> tratti, con una domanda sul ciclismo per tratto. Rispondi con un nome: basta il cognome.</li>
         <li><b>Più gente darebbe la tua risposta, più compagnia hai.</b> Se è rara scappi da solo: da <b>5</b> a <b>50</b> punti.</li>
         <li>Con le risposte rare te ne vai; con quelle comode o sbagliate il gruppo ti recupera.</li>
         <li><b>⚡ Scatto</b>, una sola volta: punti doppi da "Mediamente rara" in su, zero se è comoda o sbagliata.</li>
-        <li>Hai <b id="regole-secondi"></b> secondi per tratto.</li>
+        <li>Hai <b class="secondi"></b> secondi per tratto.</li>
+        <li><b>Ogni corridore si può usare una sola volta</b> in tutta la partita.</li>
+        <li>Se un cognome è di più corridori vale il più famoso: per l'altro scrivi anche il nome.</li>
+      </ul>
+      <ul data-modo="eliminazione">
+        <li>In pista in sei, per sette giri: una domanda sul ciclismo a giro. Rispondi con un nome: basta il cognome.</li>
+        <li>I primi due giri sono di lancio. Dal 3° al 6° suona la campana ed <b>esce l'ultimo</b>.</li>
+        <li>Per restare ti servono in totale <b>25</b> punti al 3° giro, <b>45</b> al 4°, <b>70</b> al 5°, <b>100</b> al 6°.</li>
+        <li>Al 7° giro volata a due: per vincere servono <b>150</b> punti.</li>
+        <li>Più la risposta è rara, più vale: da <b>5</b> a <b>50</b> punti.</li>
+        <li><b>⚡ Scatto</b>, una sola volta: punti doppi da "Mediamente rara" in su, zero se è comoda o sbagliata.</li>
+        <li>Hai <b class="secondi"></b> secondi per giro.</li>
         <li><b>Ogni corridore si può usare una sola volta</b> in tutta la partita.</li>
         <li>Se un cognome è di più corridori vale il più famoso: per l'altro scrivi anche il nome.</li>
       </ul>
       <button id="via" type="button">Via!</button>
+      <button type="button" class="secondario cambia">Cambia gara</button>
     </section>
 
     <section id="gara" class="schermata" hidden>
       <header class="tabellone">
-        <div><small>Tratto</small><strong id="giro"></strong></div>
+        <div><small id="etichetta-giro">Tratto</small><strong id="giro"></strong></div>
         <div><small>Punti</small><strong id="punti" class="giallo"></strong></div>
         <div><small id="etichetta-distacco">Distacco</small><strong id="distacco"></strong></div>
         <svg id="profilo" class="profilo" viewBox="0 0 280 30" preserveAspectRatio="none" aria-hidden="true">
@@ -69,6 +81,16 @@
 
       <div id="campo" class="campo">
         <svg id="strada" class="strada" viewBox="0 0 200 320" aria-hidden="true"></svg>
+        <svg id="pista" class="pista" viewBox="0 0 200 320" aria-hidden="true" hidden>
+          <g id="scena">
+            <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#D9913D" stroke-width="48"/>
+            <rect x="32" y="32" width="136" height="256" rx="68" fill="none" stroke="#FFF4E0" stroke-opacity=".3" stroke-width="1"/>
+            <rect x="56" y="56" width="88" height="208" rx="44" fill="#3D1C44"/>
+            <path d="M144 140h48" stroke="#FFF4E0" stroke-width="5"/>
+            <path d="M144 140h48" stroke="#2B1230" stroke-width="5" stroke-dasharray="6 6"/>
+            <g id="corridori"></g>
+          </g>
+        </svg>
         <div id="lampo" class="lampo"></div>
       </div>
 
@@ -108,6 +130,7 @@
       <p id="condividi-stato" class="nota" role="status"></p>
       <pre id="condividi-testo" hidden></pre>
       <button id="rigioca" type="button" class="secondario">Rigioca</button>
+      <button type="button" class="secondario cambia">Cambia gara</button>
     </section>
   </main>
 
@@ -115,6 +138,7 @@
   <script src="dati/corridori-noti.js"></script>
   <script src="js/riconoscimento.js"></script>
   <script src="js/punteggio.js"></script>
+  <script src="js/ciclista.js"></script>
   <script src="js/pista.js"></script>
   <script src="js/strada.js"></script>
   <script src="js/audio.js"></script>
