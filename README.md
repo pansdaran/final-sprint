@@ -26,7 +26,7 @@ Per giocare in locale basta aprire `index.html` in un browser: non serve un serv
 
 - `index.html`, `css/stile.css`, `js/app.js`: le schermate.
 - `js/strada.js`: la Fuga (strada, gruppo, arrivo; durate in cima al file).
-- `js/pista.js`: l'Eliminazione sull'ovale.
+- `js/pista.js`: l'Eliminazione, sul velodromo in prospettiva con le curve in pendenza.
 - `js/ciclista.js`: il disegno del corridore, comune alle due gare.
 - `js/audio.js`: suoni generati dal browser; il pulsante in alto a destra li spegne.
 - `fonts/`: Barlow e Barlow Condensed (licenza OFL).

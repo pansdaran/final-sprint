@@ -1,5 +1,5 @@
 // L'Eliminazione: sei in fila sull'ovale, l'ultimo esce, volata a due.
-// Le coordinate sono quelle dell'ovale verticale disegnato in index.html (200 x 320).
+// La logica ragiona su un ovale visto dall'alto; il disegno lo mette in prospettiva, con le curve in pendenza.
 (function (root) {
   const Ciclista = typeof module !== "undefined" ? require("./ciclista.js") : root.Ciclista;
   const { MAGLIE, crea, disegnaCiclista } = Ciclista;
@@ -13,14 +13,14 @@
 
   const RIVALI = ["bianca", "nera", "blu", "gialla", "verde"];
 
-  const SCALA = 0.85;
-  const DISTACCO = 35; // tra un ciclista e il successivo, in fila
-  const VELOCITA = { piano: 34, normale: 70 };
+  const SCALA = 0.95;
+  const DISTACCO = 38; // tra un ciclista e il successivo, in fila
+  const VELOCITA = { piano: 115, normale: 130 }; // un giro dura circa sei secondi
   const DURATA_CAMBIO = 1400;
   const DURATA_USCITA = 1500;
   const DURATA_SCATTO = 3800; // dalla campana agli ultimi metri
   const DURATA_RALENTI = 2800;
-  const ULTIMI_METRI = 0.85; // quota della volata dopo cui si rallenta
+  const ULTIMI_METRI = 0.9; // quota della volata dopo cui si rallenta
   const DISTACCO_ARRIVO = 10;
 
   const morbido = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -59,13 +59,40 @@
     return inCurva(Math.PI + d / RAGGIO, 220);
   }
 
+  const MEZZA = 24; // metà larghezza della pista
+  const PENDENZA = { rettilineo: 16, curva: 43 }; // gradi
+  const SGUARDO = (52 * Math.PI) / 180; // quanto si guarda dall'alto
+  const FUOCO = 700; // più è piccolo, più la prospettiva si sente
+
+  // Pendenza della pista alla distanza s, con un raccordo dolce che sta quasi tutto in curva.
+  function pendenza(s) {
+    const mezzoGiro = RETTILINEO + CURVA;
+    const d = ((s % mezzoGiro) + mezzoGiro) % mezzoGiro;
+    // Metri dentro la curva (negativi se si è in rettilineo).
+    const dentro = d >= RETTILINEO ? Math.min(d - RETTILINEO, mezzoGiro - d) : -Math.min(d, RETTILINEO - d);
+    const t = limita((dentro + 10) / 80);
+    const quota = t * t * (3 - 2 * t);
+    return ((PENDENZA.rettilineo + (PENDENZA.curva - PENDENZA.rettilineo) * quota) * Math.PI) / 180;
+  }
+
+  // Punto sullo schermo (centro della pista in 0,0). "sopra" alza il punto dalla superficie;
+  // "aTerra" lo porta al suolo. prof cresce avvicinandosi a chi guarda.
+  function proietta(s, laterale = 0, { sopra = 0, aTerra = false } = {}) {
+    const p = punto(s, laterale);
+    const x = 160 - p.y;
+    const prof = p.x - 100;
+    const quota = (aTerra ? 0 : Math.max(0, laterale + MEZZA) * Math.sin(pendenza(s))) + sopra;
+    const scala = FUOCO / (FUOCO - prof * Math.cos(SGUARDO));
+    return { x: x * scala, y: (prof * Math.sin(SGUARDO) - quota * Math.cos(SGUARDO)) * scala, prof };
+  }
+
   // Traiettorie della volata. partenze: distanza attuale di ciascuno; ordine: l'arrivo.
   // Ci si affianca, e il distacco compare solo negli ultimi metri.
   // La funzione restituita dà la distanza di un ciclista per tau da 0 (campana) a 1 (foto).
   function pianoVolata(partenze, ordine) {
     const testa = Math.max(...Object.values(partenze));
     // Primo passaggio sulla linea dopo almeno un giro scarso.
-    const linea = ARRIVO + Math.ceil((testa + 0.8 * GIRO - ARRIVO) / GIRO) * GIRO;
+    const linea = ARRIVO + Math.ceil((testa + 1.4 * GIRO - ARRIVO) / GIRO) * GIRO;
     return {
       linea,
       distanza(id, tau) {
@@ -82,9 +109,112 @@
 
   // ---- Disegno ----
 
+  const PASSI = 120; // in quanti spicchi è disegnato il giro
+  const giroIntero = Array.from({ length: PASSI + 1 }, (_, i) => (GIRO * i) / PASSI);
+  const coppia = (p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+  const linea = (laterale, opzioni) => "M" + giroIntero.map((s) => coppia(proietta(s, laterale, opzioni))).join("L") + "Z";
+  const poligono = (punti, fill) => {
+    const d = "M" + punti.map(coppia).join("L") + "Z";
+    // Il filo dello stesso colore chiude le fessure fra uno spicchio e l'altro.
+    return crea("path", { d, fill, stroke: fill, "stroke-width": 0.5 });
+  };
+  const tono = (rgb, luce) => `rgb(${rgb.map((c) => Math.round(Math.min(255, c * luce))).join(",")})`;
+
+  // Pubblico: file di puntini sopra e sotto l'anello, un tracciato per colore.
+  function tribune() {
+    const colori = ["#8D7A92", "#B9A7C0", "#C4907C", "#7FA3B5", "#97AE86", "#E3B45C"];
+    const tracciati = colori.map(() => "");
+    let seme = 7;
+    const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
+    const gradoni = crea("g");
+    for (const [inizio, verso] of [[-106, -1], [104, 1]]) {
+      for (let fila = 0; fila < 22; fila++) {
+        const y = inizio + verso * fila * 11;
+        gradoni.append(crea("rect", { x: -900, y: y + 2.5, width: 1800, height: 2, fill: "#3D1C44" }));
+        for (let x = -330; x <= 330; x += 9.5) {
+          if (caso() < 0.18) continue;
+          const c = Math.floor(caso() * colori.length);
+          tracciati[c] += `M${(x + (fila % 2) * 4 + caso() * 2 - 2.4).toFixed(1)} ${y}a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0`;
+        }
+      }
+    }
+    tracciati.forEach((d, i) => gradoni.append(crea("path", { d, fill: colori[i], opacity: 0.55 })));
+    return gradoni;
+  }
+
+  function velodromo() {
+    const g = crea("g");
+    g.append(crea("rect", { x: -900, y: -900, width: 1800, height: 1800, fill: "#1D0C22" }), tribune());
+    // Il prato interno e la fascia azzurra alla base della pista.
+    g.append(
+      crea("path", { d: linea(-MEZZA - 7), fill: "#4FA8D8" }),
+      crea("path", { d: linea(-MEZZA), fill: "#8A5A34" }),
+      crea("path", { d: linea(-MEZZA - 7), fill: "#3D1C44" })
+    );
+    const scritta = crea("text", {
+      x: 0,
+      y: 9,
+      "text-anchor": "middle",
+      "font-family": "'Barlow Condensed', 'Arial Narrow', sans-serif",
+      "font-size": 26,
+      "font-weight": 800,
+      "font-style": "italic",
+      fill: "#FFF4E0",
+      "fill-opacity": 0.3,
+      transform: `scale(1 ${Math.sin(SGUARDO).toFixed(2)})`,
+    });
+    scritta.textContent = "FINAL SPRINT";
+    g.append(scritta);
+
+    // Superficie, muro esterno e cartelloni: dal fondo verso chi guarda.
+    const pezzi = [];
+    const FASCE_PISTA = 4;
+    for (let i = 0; i < PASSI; i++) {
+      const [a, b] = [giroIntero[i], giroIntero[i + 1]];
+      const meta = (a + b) / 2;
+      const angolo = pendenza(meta);
+      const fuori = (punto(meta, 1).x - punto(meta, 0).x) * 1; // quanto l'esterno guarda verso il pubblico
+      const lato = (punto(meta, 1).y - punto(meta, 0).y) * 1;
+      for (let f = 0; f < FASCE_PISTA; f++) {
+        const da = -MEZZA + (2 * MEZZA * f) / FASCE_PISTA;
+        const al = -MEZZA + (2 * MEZZA * (f + 1)) / FASCE_PISTA;
+        // Più si sale più il legno prende luce; il lato opposto è più illuminato di quello vicino.
+        const luce = 0.8 + 0.085 * f - 0.22 * fuori * Math.sin(angolo) + 0.1 * lato * Math.sin(angolo);
+        const punti = [proietta(a, da), proietta(b, da), proietta(b, al), proietta(a, al)];
+        pezzi.push({ prof: punto(meta, (da + al) / 2).x, nodo: poligono(punti, tono([214, 146, 72], luce)) });
+      }
+      if (fuori > 0) {
+        const punti = [proietta(a, MEZZA), proietta(b, MEZZA), proietta(b, MEZZA, { aTerra: true }), proietta(a, MEZZA, { aTerra: true })];
+        pezzi.push({ prof: punto(meta, MEZZA).x + 0.1, nodo: poligono(punti, tono([104, 62, 108], 0.75 + 0.25 * fuori)) });
+      } else {
+        const punti = [proietta(a, MEZZA), proietta(b, MEZZA), proietta(b, MEZZA, { sopra: 9 }), proietta(a, MEZZA, { sopra: 9 })];
+        const colore = Math.floor(i / 5) % 3 === 0 ? "#FF6B1A" : Math.floor(i / 5) % 3 === 1 ? "#FFF4E0" : "#2D6CDF";
+        pezzi.push({ prof: punto(meta, MEZZA).x - 0.1, nodo: poligono(punti, colore) });
+      }
+    }
+    pezzi.sort((a, b) => a.prof - b.prof).forEach((p) => g.append(p.nodo));
+
+    // Le doghe del parquet e le giunture, che fanno leggere la pendenza.
+    const doghe = [-18, -6, 8, 16].map((l) => linea(l)).join("");
+    let giunture = "";
+    for (let s = 0; s < GIRO; s += 13) giunture += `M${coppia(proietta(s, -MEZZA))}L${coppia(proietta(s, MEZZA))}`;
+    g.append(crea("path", { d: doghe + giunture, fill: "none", stroke: "#4A2A12", "stroke-opacity": 0.2, "stroke-width": 0.6 }));
+    // Linea di misura (nera), dei velocisti (rossa), degli stayer (blu) e balaustra.
+    for (const [laterale, colore, spessore] of [[-19, "#160C1B", 1.6], [-11, "#E5383B", 1.6], [2, "#2D6CDF", 1.6], [MEZZA, "#FFF4E0", 1.8]]) {
+      g.append(crea("path", { d: linea(laterale), fill: "none", stroke: colore, "stroke-width": spessore }));
+    }
+    // Il traguardo.
+    const attraverso = (s) => "M" + [-24, -12, 0, 12, 24].map((l) => coppia(proietta(s, l))).join("L");
+    g.append(
+      crea("path", { d: attraverso(ARRIVO), fill: "none", stroke: "#FFF4E0", "stroke-width": 9 }),
+      crea("path", { d: attraverso(ARRIVO), fill: "none", stroke: "#160C1B", "stroke-width": 2.5 })
+    );
+    return g;
+  }
+
   function creaPista(svg, { casuale = Math.random, ridotto = false } = {}) {
-    const scena = svg.querySelector("#scena");
-    const gruppo = svg.querySelector("#corridori");
+    const gruppo = crea("g");
+    svg.replaceChildren(velodromo(), gruppo);
     const ids = ["tu", ...RIVALI];
 
     // L'alone rosso che pulsa quando rischi di uscire.
@@ -105,7 +235,6 @@
     });
     gruppo.append(freccia);
 
-    let orizzontale = false;
     let inquadratura = 0; // 0 = tutta la pista, 1 = primo piano sull'arrivo
     let testa = ARRIVO;
     let tempo = 0;
@@ -120,26 +249,38 @@
     let volata = null;
     let quadro = null;
     let precedente = null;
+    let disposti = ""; // chi copre chi, per non riordinare a ogni fotogramma
 
     const postiDa = (ordine) => Object.fromEntries(ordine.map((id, i) => [id, i]));
 
     function inquadra() {
-      // In orizzontale la scena è ruotata di 90°, con l'arrivo sul rettilineo in basso.
-      const [larghezza, altezza] = orizzontale ? [320, 200] : [200, 320];
-      scena.setAttribute("transform", orizzontale ? "translate(320 0) rotate(90)" : "");
-      const linea = punto(ARRIVO - 34);
-      const centro = orizzontale ? { x: 320 - linea.y, y: linea.x } : linea;
       const q = morbido(inquadratura);
+      const centro = proietta(ARRIVO - 45, 0);
       const zoom = 1 - 0.42 * q;
-      const cx = larghezza / 2 + (centro.x - larghezza / 2) * q;
-      const cy = altezza / 2 + (centro.y - altezza / 2) * q;
+      const [larghezza, altezza] = [352, 236];
+      const cx = centro.x * q;
+      const cy = -12 + (centro.y + 12) * q;
       svg.setAttribute(
         "viewBox",
         `${cx - (larghezza * zoom) / 2} ${cy - (altezza * zoom) / 2} ${larghezza * zoom} ${altezza * zoom}`
       );
     }
 
+    // Appoggia un disegno sulla pista: prende direzione, inclinazione e prospettiva del punto.
+    function appoggia(elemento, s, laterale, scala) {
+      const p = proietta(s, laterale);
+      const [sx, dx] = [proietta(s, laterale - 1), proietta(s, laterale + 1)];
+      const [dietro, avanti] = [proietta(s - 1, laterale), proietta(s + 1, laterale)];
+      const k = scala / 2;
+      elemento.setAttribute(
+        "transform",
+        `matrix(${(dx.x - sx.x) * k} ${(dx.y - sx.y) * k} ${(dietro.x - avanti.x) * k} ${(dietro.y - avanti.y) * k} ${p.x} ${p.y})`
+      );
+      return p;
+    }
+
     function disegna() {
+      const profondita = [];
       ids.forEach((id, i) => {
         const figura = figure[id].g;
         figura.style.display = fuori.has(id) ? "none" : "";
@@ -165,22 +306,29 @@
             // Chi esce si stacca e risale la curva.
             const t = limita(uscita.trascorso / DURATA_USCITA);
             s -= 45 * t;
-            laterale += 34 * morbido(t);
+            laterale += (MEZZA - 3 - laterale) * morbido(t);
             opacita = 1 - limita((t - 0.55) / 0.45);
           }
         }
-        const p = punto(s, laterale);
         figura.style.opacity = opacita;
-        figura.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${p.angolo + 90}) scale(${SCALA})`);
-        figure[id].pedala(s / 8 + i * 1.3);
+        const p = appoggia(figura, s, laterale, SCALA);
+        profondita.push([id, p.prof]);
+        figure[id].pedala(s / 9 + i * 1.3);
         if (id === "tu") {
           freccia.style.opacity = opacita;
-          freccia.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${orizzontale ? -90 : 0}) scale(${1 - 0.45 * morbido(inquadratura)})`);
+          freccia.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${1 - 0.45 * morbido(inquadratura)})`);
           const battito = ridotto ? 0.5 : Math.abs(Math.sin(tempo / 220));
-          alone.setAttribute("transform", `translate(${p.x} ${p.y})`);
+          appoggia(alone, s, laterale, 1);
           alone.setAttribute("opacity", 0.3 + 0.7 * battito);
         }
       });
+      // Chi è più vicino a chi guarda copre chi sta dietro.
+      profondita.sort((a, b) => a[1] - b[1]);
+      const chiave = profondita.map((v) => v[0]).join();
+      if (chiave !== disposti) {
+        disposti = chiave;
+        for (const [id] of profondita) gruppo.insertBefore(figure[id].g, freccia);
+      }
       freccia.style.display = fuori.has("tu") ? "none" : "";
       alone.style.display = rischio && !fuori.has("tu") && !volata ? "" : "none";
     }
@@ -208,7 +356,7 @@
           volata.tau = Math.min(1, volata.tau + ms * passo);
           if (volata.tau >= 1) volata.fine();
         }
-        inquadratura = limita(inquadratura + ((volata.tau > ULTIMI_METRI - 0.06 ? 1 : -1) * ms) / 700);
+        inquadratura = limita(inquadratura + ((volata.tau > ULTIMI_METRI - 0.015 ? 1 : -1) * ms) / 700);
         return;
       }
       if (!ridotto) testa += (velocita * ms) / 1000;
@@ -276,10 +424,10 @@
         chiudiUscita();
         const rivale = fila.find((id) => id !== "tu");
         const ordine = vinci ? ["tu", rivale] : [rivale, "tu"];
-        const corsie = mescola([-11, 11], casuale);
         const partenze = Object.fromEntries(ordine.map((id) => [id, testa - posti[id] * DISTACCO]));
         return new Promise((risolvi) => {
-          volata = { tau: 0, piano: pianoVolata(partenze, ordine), corsie: { [ordine[0]]: corsie[0], [ordine[1]]: corsie[1] }, ordine, fine: risolvi };
+          // Il giocatore nella corsia più lontana, così la freccia non copre l'altro.
+          volata = { tau: 0, piano: pianoVolata(partenze, ordine), corsie: { tu: -11, [rivale]: 11 }, ordine, fine: risolvi };
           if (ridotto) this.salta();
         });
       },
@@ -293,12 +441,6 @@
         }
         ridisegna();
       },
-      orienta(valore) {
-        if (valore === orizzontale) return;
-        orizzontale = valore;
-        if (fila.length) ridisegna();
-        else inquadra();
-      },
       ferma() {
         cancelAnimationFrame(quadro);
       },
@@ -309,7 +451,7 @@
     };
   }
 
-  const api = { GIRO, ARRIVO, RIVALI, punto, ordineDopo, pianoVolata, creaPista };
+  const api = { GIRO, ARRIVO, RIVALI, punto, pendenza, proietta, ordineDopo, pianoVolata, creaPista };
   if (typeof module !== "undefined") module.exports = api;
   else root.Pista = api;
 })(this);

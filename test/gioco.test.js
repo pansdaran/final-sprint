@@ -300,3 +300,16 @@ test("eliminazione: testo di condivisione", () => {
     "Final Sprint · Eliminazione: 6° posto, 15 punti 🚴\n⬜⬜⬜❌"
   );
 });
+
+test("pista: le curve sono più ripide dei rettilinei e il disegno è continuo", () => {
+  const gradi = (s) => (Pista.pendenza(s) * 180) / Math.PI;
+  assert.ok(gradi(60) < 17 && gradi(120 + (Math.PI * 68) / 2) > 42);
+  for (let s = 0; s < Pista.GIRO; s += 1) {
+    const a = Pista.proietta(s, 24);
+    const b = Pista.proietta(s + 1, 24);
+    assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 3, `salto a ${s}`);
+  }
+  // Il bordo alto è sollevato da terra, e il traguardo è sul lato di chi guarda.
+  assert.ok(Pista.proietta(228, 24).y < Pista.proietta(228, 24, { aTerra: true }).y - 10);
+  assert.ok(Pista.proietta(Pista.ARRIVO, 0).y > 0);
+});

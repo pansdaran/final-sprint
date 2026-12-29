@@ -15,11 +15,6 @@
   const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const strada = Strada.creaStrada($("strada"), { ridotto });
   const pista = Pista.creaPista($("pista"), { ridotto });
-  // Sugli schermi larghi l'ovale si mette in orizzontale.
-  new ResizeObserver(([voce]) => {
-    const { width, height } = voce.contentRect;
-    if (width && height) pista.orienta(width > height * 1.25 && window.innerWidth >= 700);
-  }).observe($("campo"));
   const ORDINALI = ["primo", "secondo", "terzo", "quarto", "quinto", "sesto"];
   function cronacaArrivo(posizione, distacco) {
     const tipo = Strada.tipoArrivo(posizione, distacco);
