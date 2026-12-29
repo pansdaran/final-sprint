@@ -10,8 +10,10 @@
   const SCURO = "#160C1B";
   const ALTRI = 25; // corridori senza nome, oltre ai cinque rivali
   const VELOCITA = { piano: 40, normale: 90 };
-  const DURATA_ARRIVO = 6000;
-  const META_ARRIVO = 0.6; // qui chi deve essere ripreso viene ripreso
+  const DURATA_ARRIVO = 4200; // dall'ultimo chilometro agli ultimi metri
+  const DURATA_RALENTI = 3200; // gli ultimissimi metri, al rallentatore
+  const META_ARRIVO = 0.65; // quota della volata in cui comincia il ralenti
+  const ZOOM_ARRIVO = 0.45; // quanto si stringe sul traguardo durante il ralenti
   const LINEA = 80; // altezza del traguardo al momento della foto
   const CORSIE = [56, 73, 91, 109, 127, 144];
   const COLONNE = 5;
@@ -58,28 +60,36 @@
     return { fronte, tu: fronte + 2 * PASSO_FILA + 4 };
   }
 
-  // Posizioni dei sei corridori in volata: metà e fine dell'ultimo chilometro.
-  function pianoArrivo(posizione, casuale = Math.random) {
+  // "fuga": davanti e fra i primi tre. "staccato": ultimo e dietro al gruppo.
+  // In tutti gli altri casi è volata di gruppo (anche per chi viene ripreso o rientra).
+  function tipoArrivo(posizione, distacco) {
+    if (distacco > 0 && posizione <= 3) return "fuga";
+    if (distacco < 0 && posizione === 6) return "staccato";
+    return "gruppo";
+  }
+
+  // Posizioni dei sei corridori: "meta" quando comincia il ralenti, "fine" sul fotofinish.
+  // Chi si gioca la volata arriva al ralenti allineato: l'ordine si vede solo alla fine.
+  function pianoArrivo(posizione, tipo = "gruppo", casuale = Math.random, basso = 320) {
     const ordine = ordineDopo(posizione, casuale);
     const corsie = [...CORSIE].sort(() => casuale() - 0.5);
+    const volata = ordine.filter((id, i) => (tipo === "fuga" ? i < posizione : tipo !== "staccato" || id !== "tu"));
     const meta = {};
     const fine = {};
     ordine.forEach((id, i) => {
       const x = corsie[i];
-      // In fuga restano i primi "posizione" corridori; dalla quarta in giù è volata di gruppo.
-      const inFuga = posizione <= 3 && i < posizione;
-      let y;
-      if (inFuga) y = LINEA - 14 + i * 11;
-      else if (posizione <= 3) y = 195 + (i - posizione) * 11;
-      else if (posizione < 6) y = LINEA - 14 + i * 11;
-      else y = id === "tu" ? 205 : LINEA - 14 + i * 11;
-      fine[id] = { x, y };
-      let prima = y + 40;
-      if (id === "tu" && posizione >= 4) prima = 70; // ancora davanti a tutti
-      else if (posizione >= 4) prima = 150 + i * 9;
-      meta[id] = { x, y: prima };
+      if (volata.includes(id)) {
+        meta[id] = { x, y: LINEA + 70 };
+        fine[id] = { x, y: LINEA - 14 + i * 9 };
+      } else if (tipo === "staccato") {
+        meta[id] = { x: 100, y: basso - 12 };
+        fine[id] = { x: 100, y: basso - 24 };
+      } else {
+        meta[id] = { x, y: 215 + (i - posizione) * 11 };
+        fine[id] = { x, y: 195 + (i - posizione) * 11 };
+      }
     });
-    return { ordine, meta, fine };
+    return { ordine, volata, meta, fine };
   }
 
   // ---- Disegno ----
@@ -208,6 +218,7 @@
     let precedente = null;
 
     function disegna() {
+      stringi();
       mezzeria.setAttribute("stroke-dashoffset", -(strada % 32));
       alberi.setAttribute("transform", `translate(0 ${strada % 80})`);
       ids.forEach((id, i) => {
@@ -219,7 +230,7 @@
         figure[id].pedala(strada / 8 + i * 1.3);
       });
       const tu = posti.tu;
-      const vince = Boolean(arrivo && arrivo.vittoria && arrivo.tau >= 0.9);
+      const vince = Boolean(arrivo && arrivo.vittoria && arrivo.tau >= 0.97);
       freccia.setAttribute("transform", `translate(${tu.x} ${tu.y})`);
       esultanza.setAttribute("transform", `translate(${tu.x} ${tu.y})`);
       esultanza.style.display = vince ? "" : "none";
@@ -231,13 +242,29 @@
     }
 
     function posizionaArrivo() {
-      const { tau, da, meta, fine } = arrivo;
-      for (const id of ids) {
-        posti[id] =
-          tau < META_ARRIVO
-            ? tra(da[id], meta[id], morbido(tau / META_ARRIVO))
-            : tra(meta[id], fine[id], morbido((tau - META_ARRIVO) / (1 - META_ARRIVO)));
-      }
+      const { tau, da, meta, fine, volata } = arrivo;
+      ids.forEach((id, i) => {
+        if (tau < META_ARRIVO) {
+          const t = tau / META_ARRIVO;
+          posti[id] = tra(da[id], meta[id], morbido(t));
+          // Spalla a spalla: ci si supera di poco, senza che si capisca chi vince.
+          if (volata.includes(id)) posti[id].y += Math.sin(t * 11 + i * 2.3) * 7 * Math.sin(Math.PI * t);
+          return;
+        }
+        const t = limita((tau - META_ARRIVO) / (1 - META_ARRIVO));
+        posti[id] = tra(meta[id], fine[id], t);
+        // Si avanza tutti insieme, i distacchi compaiono negli ultimissimi metri.
+        if (volata.includes(id)) posti[id].y = meta[id].y + (LINEA - meta[id].y) * t + (fine[id].y - LINEA) * t ** 3;
+      });
+    }
+
+    // Durante il ralenti il disegno si stringe sul traguardo.
+    function stringi() {
+      // Chi è staccato resta in fondo: lì non si stringe, o uscirebbe dal quadro.
+      const q = arrivo && arrivo.tipo !== "staccato" ? morbido(limita((arrivo.tau - META_ARRIVO + 0.05) / 0.2)) : 0;
+      const z = 1 + ZOOM_ARRIVO * q;
+      const cy = LINEA + 10;
+      svg.setAttribute("viewBox", `${100 - 100 / z} ${cy - cy / z} ${200 / z} ${320 / z}`);
     }
 
     function avanza(ms) {
@@ -246,8 +273,10 @@
       velocita += (obiettivo - velocita) * Math.min(1, ms / 350);
       if (arrivo) {
         if (arrivo.tau >= 1) return;
-        arrivo.tau = Math.min(1, arrivo.tau + ms / DURATA_ARRIVO);
-        strada += (130 * ms) / 1000;
+        const ralenti = arrivo.tau >= META_ARRIVO;
+        const passo = ralenti ? (1 - META_ARRIVO) / DURATA_RALENTI : META_ARRIVO / DURATA_ARRIVO;
+        arrivo.tau = Math.min(1, arrivo.tau + ms * passo);
+        strada += ((ralenti ? 25 : 130) * ms) / 1000; // anche la pedalata rallenta
         posizionaArrivo();
         if (arrivo.tau >= 1) arrivo.risolvi();
         return;
@@ -334,22 +363,24 @@
       },
       // La promessa si risolve sul fotofinish.
       volata(posizione) {
-        const piano = pianoArrivo(posizione, casuale);
+        const tipo = tipoArrivo(posizione, corrente.distacco);
+        const piano = pianoArrivo(posizione, tipo, casuale, bordi_.basso);
         const da = Object.fromEntries(ids.map((id) => [id, { ...posti[id] }]));
         const meta = { ...piano.meta };
         const fine = { ...piano.fine };
-        // Se si arriva davanti con il gruppo lontano, il gruppo resta fuori quadro.
-        const lontano = posizione <= 3 && corrente.distacco > 0 && corrente.distacco >= corrente.allungo;
+        // Se si arriva in fuga con il gruppo lontano, il gruppo resta fuori quadro.
+        const lontano = tipo === "fuga" && corrente.distacco >= corrente.allungo;
+        const [prima, ultima] = { fuga: [262, 265], gruppo: [182, 128], staccato: [170, 112] }[tipo];
         ids.filter((id) => id.startsWith("a")).forEach((id, i) => {
           if (lontano) {
             meta[id] = fine[id] = inGruppo(i, bordi_.basso + 40);
             return;
           }
-          meta[id] = inGruppo(i, posizione <= 3 ? 262 : 185);
-          fine[id] = inGruppo(i, posizione <= 3 ? 265 : posizione < 6 ? 155 : 232);
+          meta[id] = inGruppo(i, prima);
+          fine[id] = inGruppo(i, ultima);
         });
         return new Promise((risolvi) => {
-          arrivo = { tau: 0, da, meta, fine, ordine: piano.ordine, vittoria: posizione === 1, risolvi };
+          arrivo = { tau: 0, tipo, da, meta, fine, volata: piano.volata, ordine: piano.ordine, vittoria: posizione === 1, risolvi };
           if (ridotto) this.salta();
         });
       },
@@ -382,7 +413,7 @@
     };
   }
 
-  const api = { allungoDopo, inquadratura, pianoArrivo, creaStrada };
+  const api = { allungoDopo, inquadratura, tipoArrivo, pianoArrivo, creaStrada };
   if (typeof module !== "undefined") module.exports = api;
   else root.Strada = api;
 })(this);

@@ -15,14 +15,22 @@
   const strada = Strada.creaStrada($("strada"), {
     ridotto: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
-  const ARRIVI = [
-    "Arrivi da solo, a braccia alzate!",
-    "Battuto di un soffio nello sprint a due.",
-    "Terzo nella volata dei fuggitivi.",
-    "Ripreso a 200 metri: quarto allo sprint.",
-    "Nella volata del gruppo chiudi quinto.",
-    "Tagli il traguardo staccato.",
-  ];
+  const ORDINALI = ["primo", "secondo", "terzo", "quarto", "quinto", "sesto"];
+  function cronacaArrivo(posizione, distacco) {
+    const tipo = Strada.tipoArrivo(posizione, distacco);
+    if (tipo === "staccato") return "Tagli il traguardo staccato.";
+    if (tipo === "fuga") {
+      return [
+        "Arrivi da solo, a braccia alzate!",
+        "Battuto di un soffio nello sprint a due.",
+        "Terzo nella volata dei fuggitivi.",
+      ][posizione - 1];
+    }
+    if (posizione === 1) return "Vinci la volata di gruppo!";
+    const piazzato = `${ORDINALI[posizione - 1]} nella volata di gruppo.`;
+    // Chi era ancora davanti viene ripreso.
+    return distacco > 0 ? `Ripreso a 200 metri: ${piazzato}` : piazzato[0].toUpperCase() + piazzato.slice(1);
+  }
   // Cosa succede in corsa, secondo i punti della fascia.
   const CRONACA = {
     50: "Scatto secco: nessuno ti tiene la ruota.",
@@ -238,7 +246,7 @@
       punti: "volata",
       titolo: "Fotofinish!",
       valore: `${partita.posizioneFinale}° posto`,
-      cronaca: ARRIVI[partita.posizioneFinale - 1],
+      cronaca: cronacaArrivo(partita.posizioneFinale, partita.distacco),
       bottone: "Vai al risultato",
     });
   }

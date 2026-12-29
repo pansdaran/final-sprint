@@ -247,11 +247,23 @@ test("strada: il gruppo esce dal quadro in fuga e rientra quando recupera", () =
 });
 
 test("strada: al traguardo il giocatore arriva nella posizione giusta", () => {
-  for (let prova = 0; prova < 120; prova++) {
+  for (let prova = 0; prova < 180; prova++) {
     const posizione = 1 + (prova % 6);
-    const { ordine, fine } = Strada.pianoArrivo(posizione);
+    const tipo = Strada.tipoArrivo(posizione, [60, 0, -30][Math.floor(prova / 6) % 3]);
+    const { ordine, volata, meta, fine } = Strada.pianoArrivo(posizione, tipo);
     const arrivo = [...ordine].sort((a, b) => fine[a].y - fine[b].y);
     assert.deepEqual(arrivo, ordine);
     assert.equal(arrivo.indexOf("tu") + 1, posizione);
+    // Fino al ralenti chi si gioca la volata è allineato: nessuno scatta in avanti.
+    assert.equal(new Set(volata.map((id) => meta[id].y)).size, 1, `${tipo} ${posizione}`);
+    if (tipo === "gruppo") assert.equal(volata.length, 6);
   }
+});
+
+test("strada: che arrivo è", () => {
+  assert.equal(Strada.tipoArrivo(1, 0), "gruppo"); // si vince anche in volata di gruppo
+  assert.equal(Strada.tipoArrivo(2, 45), "fuga");
+  assert.equal(Strada.tipoArrivo(4, 45), "gruppo"); // ripreso
+  assert.equal(Strada.tipoArrivo(3, -20), "gruppo"); // rientra
+  assert.equal(Strada.tipoArrivo(6, -60), "staccato");
 });
