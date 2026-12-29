@@ -78,3 +78,16 @@ controllo e riscontri parziali su Cyclingnews.
 - Wikidata conferma ogni vincitore fra i primi tre dell'anno, ma non ne indica la posizione.
 - Le squalifiche annotate (1968, 1974, 1977) riguardano solo i piazzati: nessun vincitore cambia.
 - Fasce confermate dall'autore.
+
+## D10 Liegi-Bastogne-Liegi (29 dicembre 2026)
+Fonti: albi d'oro di Wikipedia in italiano (corsa maschile e femminile), con Wikidata come secondo
+controllo.
+
+| Domanda | Esito |
+|---|---|
+| D10 Liegi-Bastogne-Liegi | 88 risposte: 82 vincitori (1892–2026) e 6 vincitrici (2017–2026). |
+
+- Wikidata conferma i vincitori fra i primi tre dell'anno, ma non ne indica la posizione.
+- Titoli revocati, non contano: De Witte (1974) e van der Velde (1981); valgono Pintens e Fuchs.
+- 1957: Derycke e Schoubben ex aequo, contano entrambi.
+- Fasce confermate dall'autore.

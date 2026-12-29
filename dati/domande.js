@@ -348,9 +348,56 @@
           ],
         }
       },
+      {
+        id: "d10",
+        breve: "Liegi-Bastogne-Liegi",
+        tipo: "corridore",
+        testo: "Nomina un vincitore o una vincitrice della Liegi-Bastogne-Liegi",
+        risposte: {
+          5: [
+            "Eddy Merckx", "Alejandro Valverde", "Tadej Pogačar", "Remco Evenepoel"
+          ],
+          10: [
+            "Jacques Anquetil", "Roger De Vlaeminck", "Bernard Hinault", "Sean Kelly",
+            "Moreno Argentin", "Michele Bartoli", "Paolo Bettini", "Philippe Gilbert",
+            "Primož Roglič", "Annemiek van Vleuten", "Demi Vollering"
+          ],
+          20: [
+            "Ferdi Kübler", "Rik Van Looy", "Oscar Camenzind", "Davide Rebellin",
+            "Aleksandr Vinokurov", "Danilo Di Luca", "Andy Schleck", "Daniel Martin",
+            "Simon Gerrans", "Jakob Fuglsang", "Anna van der Breggen"
+          ],
+          35: [
+            "Stan Ockers", "Fred De Bruyne", "Germain Derycke", "Carmine Preziosi",
+            "Walter Godefroot", "Joseph Bruyère", "Dietrich Thurau", "Silvano Contini",
+            "Steven Rooks", "Adrie van der Poel", "Dirk De Wolf", "Rolf Sørensen",
+            "Evgenij Berzin", "Mauro Gianetti", "Pascal Richard", "Frank Vandenbroucke",
+            "Tyler Hamilton", "Maksim Iglinskij", "Wout Poels", "Bob Jungels",
+            "Elizabeth Deignan", "Grace Brown", "Kimberley Le Court"
+          ],
+          50: [
+            "André Trousselier", "Victor Fastre", "Joseph Van Daele", "Omer Verschoore",
+            "Maurits Moritz", "Léon Devos", "Léon Scieur", "Louis Mottiat",
+            "René Vermandel", "Georges Ronsse", "Dieudonné Smets", "Maurice Raes",
+            "Ernest Mottard", "Alphons Schepers", "Hermann Buse", "Marcel Houyoux",
+            "François Gardier", "Theo Herckenrath", "Albert Beckaert", "Éloi Meulenberg",
+            "Alfons Deloor", "Albert Ritserveldt", "Richard Depoorter", "Jean Engels",
+            "Prosper Depredomme", "Maurice Mollin", "Camille Danguillaume",
+            "Alois De Hertog", "Marcel Ernzer", "Ab Geldermans", "Joseph Planckaert",
+            "Frans Melckenbeeck", "Willy Bocklant", "Valere Van Sweevelt",
+            "Georges Pintens", "Josef Fuchs", "Eric Van Lancker", "Léon Houa",
+            "Frans Schoubben"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Maksim Iglinskij": ["Iglinsky", "Maxim Iglinsky"],
+      "Kimberley Le Court": ["Le Court Pienaar", "Kimberley Le Court Pienaar"],
+      "Jean Engels": ["Jan Engels"],
+      "Maurice Raes": ["Maurits Raes"],
+      "Maurits Moritz": ["Maurice Moritz"],
       "Alberic Schotte": ["Briek Schotte"],
       "Coryn Rivera": ["Coryn Labecki", "Labecki"],
       "Chantal Blaak": ["Chantal van den Broek-Blaak", "Van den Broek-Blaak", "Van den Broek"],
