@@ -390,9 +390,269 @@
           ],
         }
       },
+      {
+        id: "d11",
+        breve: "Volta a Catalunya",
+        tipo: "corridore",
+        testo: "Nomina un vincitore della Volta a Catalunya",
+        risposte: {
+          5: [
+            "Eddy Merckx", "Tadej Pogačar", "Primož Roglič", "Jonas Vingegaard"
+          ],
+          10: [
+            "Jacques Anquetil", "Felice Gimondi", "Francesco Moser", "Miguel Indurain",
+            "Alejandro Valverde", "Nairo Quintana", "Adam Yates"
+          ],
+          20: [
+            "Sean Kelly", "Franco Bitossi", "Luis Ocaña", "Freddy Maertens",
+            "Claudio Chiappucci", "Laurent Jalabert", "Roberto Heras",
+            "Joaquim Rodríguez", "Michele Scarponi", "Richie Porte", "Daniel Martin"
+          ],
+          35: [
+            "Alfredo Bovet", "Miguel Poblet", "Bernard Thévenet", "Fausto Bertoglio",
+            "Marino Lejarreta", "Robert Millar", "Alex Zülle", "Fernando Escartín",
+            "Joseba Beloki", "Jaroslav Popovyč", "Vladimir Karpec", "Michael Albasini",
+            "Miguel Ángel López", "Sergio Higuita", "José María Jiménez"
+          ],
+          50: [
+            "Sebastiàn Masdéu", "Josep Magdalena", "Joan Martí", "Joseph Pelletier",
+            "Maurice Ville", "Miquel Mucio", "Victor Fontan", "Mariano Cañardo",
+            "Salvador Cardona", "Bernardo Rogora", "Christophe Didier",
+            "Antonio Andrés Sancho", "Federico Ezquerra", "Julián Berrendero",
+            "Miguel Casas", "Bernardo Ruiz", "Emilio Rodríguez", "Emile Rol",
+            "Antoni Gelabert", "Primo Volpi", "Salvador Botella", "Walter Serena",
+            "José Gómez del Moral", "Aniceto Utset", "Jesús Loroño",
+            "Richard Van Genechten", "Henri Duez", "Antonio Karmany", "Joseph Novales",
+            "Joseph Carrara", "Antonio Gómez del Moral", "Arie den Hartog",
+            "Mariano Díaz", "Domingo Perurena", "Enrique Martínez Heredia",
+            "Vicente Belda", "Faustino Rupérez", "Alberto Fernández", "José Recio",
+            "Álvaro Pino", "Laudelino Cubino", "Álvaro Mejía", "Hernán Buenahora",
+            "Manuel Beltrán", "José Antonio Pecharromán",
+            "Miguel Ángel Martín Perdiguero", "David Cañada", "Gustavo César Veloso"
+          ],
+        }
+      },
+      {
+        id: "d12",
+        breve: "Paesi Baschi",
+        tipo: "corridore",
+        testo: "Nomina un vincitore del Giro dei Paesi Baschi",
+        risposte: {
+          5: [
+            "Alberto Contador", "Primož Roglič", "Jonas Vingegaard"
+          ],
+          10: [
+            "Gino Bartali", "Jacques Anquetil", "Alejandro Valverde", "Nairo Quintana",
+            "Joaquim Rodríguez", "Paul Seixas"
+          ],
+          20: [
+            "Luis Ocaña", "Sean Kelly", "Tony Rominger", "Stephen Roche",
+            "Claudio Chiappucci", "Laurent Jalabert", "Danilo Di Luca", "Samuel Sánchez",
+            "Chris Horner", "Juan Ayuso", "João Almeida"
+          ],
+          35: [
+            "Francis Pélissier", "Nicolas Frantz", "Gianbattista Baronchelli",
+            "Giovanni Battaglin", "Silvano Contini", "Erik Breukink", "Alex Zülle",
+            "Francesco Casagrande", "Andreas Klöden", "Raimondas Rumšas", "Iban Mayo",
+            "Denis Menchov", "Juan José Cobo", "Ion Izagirre", "Daniel Martínez"
+          ],
+          50: [
+            "Auguste Verdyck", "Victor Fontan", "Maurice Dewaele", "Mariano Cañardo",
+            "Luis Pedro Santamarina", "José Antonio González", "Miguel María Lasa",
+            "Alberto Fernández", "José Luis Laguía", "Julián Gorospe",
+            "Pello Ruiz Cabestany", "Íñigo Cuesta", "Aitor Osa",
+            "José Ángel Gómez Marchante"
+          ],
+        }
+      },
+      {
+        id: "d13",
+        breve: "Giro di Svizzera",
+        tipo: "corridore",
+        testo: "Nomina un vincitore del Giro di Svizzera",
+        risposte: {
+          5: [
+            "Eddy Merckx", "Tadej Pogačar", "Gino Bartali"
+          ],
+          10: [
+            "Giuseppe Saronni", "Fabian Cancellara", "Egan Bernal", "Richard Carapaz",
+            "Jan Ullrich", "Adam Yates", "João Almeida", "Geraint Thomas"
+          ],
+          20: [
+            "Ferdi Kübler", "Hugo Koblet", "Franco Bitossi", "Gianni Motta",
+            "Vittorio Adorni", "Roger De Vlaeminck", "Sean Kelly", "Stefano Garzelli",
+            "Aleksandr Vinokurov", "Rui Costa", "Fränk Schleck", "Richie Porte",
+            "Miguel Ángel López", "Mattias Skjelmose"
+          ],
+          35: [
+            "Giovanni Valetti", "Pasquale Fornara", "José Manuel Fuente", "Hennie Kuiper",
+            "Michel Pollentier", "Beat Breu", "Phil Anderson", "Andrew Hampsten",
+            "Giorgio Furlan", "Pascal Richard", "Pavel Tonkov", "Francesco Casagrande",
+            "Oscar Camenzind", "Alex Zülle", "Levi Leipheimer", "Roman Kreuziger",
+            "Simon Špilak"
+          ],
+          50: [
+            "Max Bulla", "Ludwig Geyer", "Gaspard Rinaldi", "Henri Garnier",
+            "Karl Litschi", "Robert Zimmermann", "Josef Wagner", "Gottfried Weilenmann",
+            "Rolf Graf", "Hans Junkermann", "Alfred Rüegg", "Attilio Moresi",
+            "Giuseppe Fezzardi", "Rolf Maurer", "Ambrogio Portalupi", "Louis Pfenninger",
+            "Roberto Poggiali", "Georges Pintens", "Paul Wellens", "Wilfried Wesemael",
+            "Mario Beccia", "Urs Zimmermann", "Helmut Wechselberger", "Luc Roosen",
+            "Marco Saligari", "Peter Luttenberger", "Christophe Agnolutto",
+            "Aitor González", "Koldo Gil", "Vladimir Karpec"
+          ],
+        }
+      },
+      {
+        id: "d14",
+        breve: "Delfinato",
+        tipo: "corridore",
+        testo: "Nomina un vincitore del Giro del Delfinato",
+        risposte: {
+          5: [
+            "Tadej Pogačar", "Jonas Vingegaard", "Primož Roglič", "Chris Froome",
+            "Eddy Merckx", "Bernard Hinault"
+          ],
+          10: [
+            "Jacques Anquetil", "Miguel Indurain", "Bradley Wiggins",
+            "Alejandro Valverde", "Isaac Del Toro", "Geraint Thomas"
+          ],
+          20: [
+            "Louison Bobet", "Raymond Poulidor", "Luis Ocaña", "Greg LeMond",
+            "Aleksandr Vinokurov", "Jakob Fuglsang", "Richie Porte", "Daniel Martínez"
+          ],
+          35: [
+            "Bernard Thévenet", "Michel Pollentier", "Charly Mottet", "Luis Herrera",
+            "Robert Millar", "Phil Anderson", "Tyler Hamilton", "Christophe Moreau",
+            "Iban Mayo", "Janez Brajkovič", "Andrew Talansky"
+          ],
+          50: [
+            "Edward Klabiński", "Edouard Fachleitner", "Lucien Lazaridès",
+            "Nello Lauredi", "Jean Dotto", "Lucien Teisseire", "Alex Close",
+            "Marcel Rohrbach", "Louis Rostollan", "Henry Anglade", "Brian Robinson",
+            "Raymond Mastrotto", "Valentín Uriona", "Alain Santy", "Johan van der Velde",
+            "Michel Laurent", "Martín Ramírez", "Urs Zimmermann", "Laurent Dufaux",
+            "Udo Bölts", "Armand de Las Cuevas", "Iñigo Landaluze"
+          ],
+        }
+      },
+      {
+        id: "d15",
+        breve: "San Sebastián",
+        tipo: "corridore",
+        testo: "Nomina un vincitore della Clásica San Sebastián",
+        risposte: {
+          5: [
+            "Remco Evenepoel", "Alejandro Valverde", "Julian Alaphilippe"
+          ],
+          10: [
+            "Miguel Indurain", "Gianni Bugno", "Claudio Chiappucci", "Paolo Bettini",
+            "Philippe Gilbert", "Michał Kwiatkowski", "Adam Yates", "Giulio Ciccone"
+          ],
+          20: [
+            "Laurent Jalabert", "Davide Rebellin", "Lance Armstrong", "Bauke Mollema",
+            "Marc Hirschi", "Marino Lejarreta"
+          ],
+          35: [
+            "Claude Criquielion", "Adrie van der Poel", "Francesco Casagrande",
+            "Erik Dekker", "Luis León Sánchez", "Tony Gallopin", "Neilson Powless",
+            "Roman Kreuziger", "Gert-Jan Theunisse"
+          ],
+          50: [
+            "Niki Rüttimann", "Iñaki Gastón", "Gerhard Zadrobilek", "Raúl Alcalá",
+            "Armand de Las Cuevas", "Udo Bölts", "Miguel Ángel Martín Perdiguero",
+            "Constantino Zaballa", "Xavier Florencio", "Juan Manuel Gárate"
+          ],
+        }
+      },
+      {
+        id: "d16",
+        breve: "Mondiale a cronometro",
+        tipo: "corridore",
+        testo: "Nomina un campione o una campionessa del mondo a cronometro (Elite)",
+        risposte: {
+          5: [
+            "Filippo Ganna", "Remco Evenepoel", "Fabian Cancellara"
+          ],
+          10: [
+            "Miguel Indurain", "Tony Martin", "Bradley Wiggins", "Tom Dumoulin",
+            "Jan Ullrich", "Annemiek van Vleuten"
+          ],
+          20: [
+            "Rohan Dennis", "Michael Rogers", "Chris Boardman", "Laurent Jalabert",
+            "Abraham Olano", "Anna van der Breggen", "Ellen van Dijk", "Marlen Reusser"
+          ],
+          35: [
+            "Alex Zülle", "Santiago Botero", "Serhij Hončar", "Bert Grabsch",
+            "Vasil' Kiryenka", "Tobias Foss", "Jeannie Longo", "Grace Brown",
+            "Chloe Dygert", "Leontien van Moorsel", "Kristin Armstrong", "Judith Arndt"
+          ],
+          50: [
+            "Karen Kurreck", "Mari Holden", "Zul'fija Zabirova", "Joane Somarriba",
+            "Karin Thürig", "Hanka Kupfernagel", "Amber Neben", "Emma Pooley",
+            "Lisa Brennauer", "Linda Villumsen"
+          ],
+        }
+      },
+      {
+        id: "d17",
+        breve: "Tappe al Giro 2026",
+        tipo: "corridore",
+        testo: "Nomina chi ha vinto una tappa al Giro d'Italia 2026 (maschile o femminile)",
+        risposte: {
+          5: [
+            "Jonas Vingegaard", "Filippo Ganna"
+          ],
+          10: [
+            "Jonathan Milan", "Demi Vollering", "Elisa Longo Borghini", "Elisa Balsamo"
+          ],
+          20: [
+            "Paul Magnier", "Jhonatan Narváez", "Alberto Bettiol", "Sepp Kuss",
+            "Anna van der Breggen"
+          ],
+          35: [
+            "Davide Ballerini", "Michael Valgren", "Alec Segaert", "Igor Arrieta"
+          ],
+          50: [
+            "Thomas Silva", "Fredrik Dversnes", "Célia Gery"
+          ],
+        }
+      },
+      {
+        id: "d18",
+        breve: "Tre Monumento",
+        tipo: "corridore",
+        testo: "Nomina chi ha vinto almeno tre Classiche Monumento dal 2000, anche la stessa più volte",
+        risposte: {
+          5: [
+            "Tadej Pogačar", "Mathieu van der Poel", "Fabian Cancellara", "Tom Boonen"
+          ],
+          10: [
+            "Paolo Bettini", "Philippe Gilbert", "Vincenzo Nibali", "Alejandro Valverde"
+          ],
+          20: [
+            "Lotte Kopecky", "Demi Vollering", "Annemiek van Vleuten", "Óscar Freire",
+            "Elisa Longo Borghini"
+          ],
+          35: [
+            "Damiano Cunego", "Anna van der Breggen", "Elizabeth Deignan"
+          ],
+          50: [
+            "Zul'fija Zabirova", "Mirjam Melchers"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Jaroslav Popovyč": ["Popovych", "Yaroslav Popovych"],
+      "Vasil' Kiryenka": ["Kiryienka", "Vasil Kiryienka"],
+      "Serhij Hončar": ["Gontchar", "Gonchar", "Honchar"],
+      "Miguel Ángel Martín Perdiguero": ["Perdiguero"],
+      "Gustavo César Veloso": ["Veloso"],
+      "Luis León Sánchez": ["Sánchez", "Luis Leon Sanchez"],
+      "Robert Millar": ["Philippa York", "York"],
+      "Chloe Dygert": ["Chloe Dygert Owen"],
       "Maksim Iglinskij": ["Iglinsky", "Maxim Iglinsky"],
       "Kimberley Le Court": ["Le Court Pienaar", "Kimberley Le Court Pienaar"],
       "Jean Engels": ["Jan Engels"],

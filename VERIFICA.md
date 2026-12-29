@@ -91,3 +91,26 @@ controllo.
 - Titoli revocati, non contano: De Witte (1974) e van der Velde (1981); valgono Pintens e Fuchs.
 - 1957: Derycke e Schoubben ex aequo, contano entrambi.
 - Fasce confermate dall'autore.
+
+## D11–D18 (29 dicembre 2026)
+Fonte principale: Wikipedia in italiano. Salvate su richiesta dell'autore senza revisione preventiva
+delle tabelle: **le fasce sono da rivedere**.
+
+| Domanda | Risposte | Secondo controllo |
+|---|---|---|
+| D11 Volta a Catalunya (solo uomini) | 85 | nessuno (Wikidata non ha i vincitori) |
+| D12 Paesi Baschi (solo uomini) | 49 | Wikidata per 3 edizioni |
+| D13 Giro di Svizzera (solo uomini) | 72 | Wikidata per 1 edizione; 2026 confermato online |
+| D14 Delfinato (solo uomini) | 53 | nessuno |
+| D15 San Sebastián (solo uomini) | 36 | Wikidata |
+| D16 Mondiale a cronometro Elite | 39 | nessuno |
+| D17 Tappe al Giro 2026 (uomini e donne) | 18 | nessuno |
+| D18 Tre Monumento dal 2000 | 18 | calcolata dagli albi d'oro delle cinque corse |
+
+- Titoli revocati non contano. Armstrong (Svizzera 2001, Delfinato 2002 e 2003) e Leipheimer
+  (Delfinato 2006): non riassegnati. Armstrong a San Sebastián 1995 resta valido. Mondiale a
+  cronometro 2003: Rogers al posto di Millar.
+- Da confermare: Svizzera 2006 (accettato Koldo Gil dopo la squalifica di Ullrich), San Sebastián
+  2007 (Gárate dopo Bertagnolli) e 2009 (Kreuziger dopo Barredo).
+- D18: contano le vittorie, anche ripetute, di Sanremo, Fiandre, Roubaix, Liegi e Lombardia
+  (comprese le femminili) dal 2000 al 2026.
