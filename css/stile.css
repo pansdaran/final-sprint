@@ -120,7 +120,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
 .tabellone { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-right: 32px; }
 .tabellone small { display: block; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 .tabellone strong { font-size: 2rem; line-height: 1; white-space: nowrap; }
-.profilo { grid-column: 1 / -1; width: 100%; height: 22px; margin-top: 4px; margin-right: -32px; justify-self: stretch; }
+.profilo { grid-column: 1 / -1; width: 100%; height: 30px; margin-top: 4px; margin-right: -32px; justify-self: stretch; }
 .profilo .salita { fill: #5a3566; }
 .profilo #percorso { fill: var(--giallo); }
 
@@ -187,7 +187,7 @@ ul li::before { content: ""; position: absolute; left: 2px; top: 18px; width: 12
   .tabellone { grid-column: 1 / -1; padding-right: 40px; }
   .pannello { grid-column: 2; align-self: center; width: 100%; min-height: 0; max-height: 100%; overflow-y: auto; }
   .cartellino-punti { font-size: 2.4rem; }
-  .profilo { height: 12px; margin-top: 0; }
+  .profilo { height: 16px; margin-top: 0; }
   .tratto { display: none; }
 }
 

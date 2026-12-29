@@ -205,23 +205,39 @@ test("scatto: un tentativo rifiutato non lo consuma", () => {
   assert.equal(partita.rispondi("d2", "Bottecchia", { scatto: true }).punti, 70);
 });
 
-test("fuga: distacco e compagnia", () => {
-  assert.equal(P.distaccoSecondi(0, 0), 0);
-  assert.equal(P.distaccoSecondi(5, 1), 0); // comoda: al passo del gruppo
-  assert.equal(P.distaccoSecondi(50, 1), 90);
-  assert.equal(P.distaccoSecondi(0, 1), -10);
+test("fuga: il gruppo recupera, e distacco e compagnia", () => {
+  const dopo = (distacco, base, punti = base, scatto = false) => P.nuovoDistacco(distacco, { base, punti, scatto });
+  assert.equal(dopo(0, 20), 120);
+  assert.equal(dopo(0, 50, 100, true), 360);
+  assert.equal(dopo(150, 5), 75); // comoda: recupera metà
+  assert.equal(dopo(60, 5), 20); // almeno 40"
+  assert.equal(dopo(90, 10), 70);
+  assert.equal(dopo(180, 0), 60); // sbagliata: due terzi
+  assert.equal(dopo(20, 5), 0); // una valida non fa finire dietro
+  assert.equal(dopo(0, 0), -60);
+  assert.equal(dopo(-60, 5), 0); // rientro
+  assert.equal(dopo(-180, 0), -180);
+  assert.equal(dopo(120, 5, 0, true), 40); // scatto a vuoto: come sbagliata
   assert.deepEqual([0, 10, -10, 80, 200].map(P.formattaDistacco), ['0"', '+10"', '−10"', "+1'20\"", "+3'20\""]);
   const compagnia = [50, 35, 20, 10, 5].map((p) => P.COMPAGNIA[p]);
   assert.deepEqual(compagnia, [...compagnia].sort((a, b) => a - b));
 });
 
-test("strada: il gruppo sta dietro chi è in fuga e davanti a chi è staccato", () => {
-  const davanti = Strada.inquadratura(90);
-  assert.ok(davanti.tu < davanti.fronte);
-  const dietro = Strada.inquadratura(-10);
+test("strada: il gruppo esce dal quadro in fuga e rientra quando recupera", () => {
+  const quadro = { alto: -20, basso: 340 };
+  const fronte = (distacco) => Strada.inquadratura(distacco, quadro).fronte;
+  assert.ok(fronte(120) > quadro.basso && fronte(360) > quadro.basso, "gruppo sparito");
+  assert.ok(fronte(90) < quadro.basso, "gruppo che rientra");
+  assert.ok(fronte(60) < fronte(90), "più recupera, più si vede");
+  // Ogni fuga dal gruppo lo fa sparire; una comoda subito dopo lo fa rientrare.
+  for (const base of [20, 35, 50]) {
+    const fuga = P.nuovoDistacco(0, { base, punti: base });
+    assert.ok(fronte(fuga) > quadro.basso, `fuga da ${base}`);
+  }
+  assert.ok(fronte(P.nuovoDistacco(150, { base: 5, punti: 5 })) < quadro.basso);
+  for (const distacco of [10, 90]) assert.ok(Strada.inquadratura(distacco, quadro).tu < fronte(distacco));
+  const dietro = Strada.inquadratura(-60, quadro);
   assert.ok(dietro.tu > dietro.fronte);
-  const piu = Strada.inquadratura(400);
-  assert.ok(piu.fronte - piu.tu > davanti.fronte - davanti.tu);
 });
 
 test("strada: al traguardo il giocatore arriva nella posizione giusta", () => {

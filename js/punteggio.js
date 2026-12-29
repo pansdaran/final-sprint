@@ -22,8 +22,23 @@
   // "Facile" resta com'è, "Comoda" vale zero.
   const conScatto = (base) => (base >= 20 ? base * 2 : base >= 10 ? base : 0);
 
-  // Fuga: secondi di vantaggio sul gruppo. La risposta comoda (5) è andare al suo passo.
-  const distaccoSecondi = (punti, risposte) => (punti - 5 * risposte) * 2;
+  // Fuga: secondi di vantaggio sul gruppo dopo una risposta.
+  // Le risposte rare fanno scappare; con le altre il gruppo recupera, tanto più quanto è comoda.
+  const GUADAGNO = { 50: 180, 35: 150, 20: 120 };
+  const DISTACCO_MASSIMO_DIETRO = 180;
+
+  function nuovoDistacco(distacco, { base, punti, scatto }) {
+    const valida = punti > 0;
+    if (valida && base >= 20) return distacco + GUADAGNO[base] * (scatto ? 2 : 1);
+    // Chi è staccato e risponde bene rientra in gruppo.
+    if (valida && distacco <= 0) return 0;
+    let recupero = 20; // "Facile"
+    if (!valida) recupero = Math.max(60, (distacco * 2) / 3); // sbagliata: due terzi
+    else if (base === 5) recupero = Math.max(40, distacco / 2); // "Comoda": metà
+    const nuovo = Math.round((distacco - recupero) / 5) * 5;
+    // Una risposta valida non fa mai finire dietro al gruppo.
+    return Math.max(valida ? 0 : -DISTACCO_MASSIMO_DIETRO, nuovo);
+  }
 
   // Quanti restano a ruota dopo una risposta: più è comune, più sono.
   const COMPAGNIA = { 50: 0, 35: 2, 20: 4, 10: 7, 5: 12, 0: 0 };
@@ -99,7 +114,7 @@
         return !scattoUsato;
       },
       get distacco() {
-        return distaccoSecondi(punti, risposte.length);
+        return risposte.reduce(nuovoDistacco, 0);
       },
       get punti() {
         return punti;
@@ -116,7 +131,7 @@
     };
   }
 
-  const api = { DOMANDE_TOTALI, FASCE, SOGLIE, COMPAGNIA, conScatto, distaccoSecondi, formattaDistacco, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
+  const api = { DOMANDE_TOTALI, FASCE, SOGLIE, COMPAGNIA, conScatto, nuovoDistacco, formattaDistacco, fascia, piazzamentoFinale, piazzamentoProvvisorio, testoCondivisione, creaPartita };
   if (typeof module !== "undefined") module.exports = api;
   else root.Punteggio = api;
 })(this);
