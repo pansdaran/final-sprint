@@ -7,10 +7,10 @@ Fase 5: audio, anteprima del link condiviso, adattamento agli schermi piccoli.
 La Fuga: tappa in linea al posto del keirin. Prossima modalità: Eliminazione su pista.
 
 ## La Fuga
-- Vantaggio: Rarissima +3'00", Rara +2'30", Mediamente rara +2'00" (doppi con lo scatto).
-- Il gruppo recupera 20" con "Facile", metà del vantaggio (almeno 40") con "Comoda",
-  due terzi (almeno 1') con una risposta sbagliata (`nuovoDistacco` in `js/punteggio.js`).
-- Da 2' di vantaggio in su il gruppo esce dall'inquadratura (`FUORI_QUADRO` in `js/strada.js`).
+- Vantaggio: Rarissima +1'30", Rara +1'00", Mediamente rara +30" (doppi con lo scatto).
+- Il gruppo recupera 10" con "Facile", metà del vantaggio (almeno 20") con "Comoda",
+  due terzi (almeno 30") con una risposta sbagliata (`nuovoDistacco` in `js/punteggio.js`).
+- Quando scatti il gruppo esce dall'inquadratura; rientra in proporzione a quanta parte della fuga ha ripreso.
 - Scatto, una volta a partita: punti doppi da "Mediamente rara" in su, "Facile" invariata, "Comoda" zero.
 - Soglie del piazzamento (1°–5°): 250, 180, 115, 65, 25 punti (`SOGLIE` in `js/punteggio.js`).
 

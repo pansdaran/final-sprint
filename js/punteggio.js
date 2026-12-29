@@ -24,17 +24,17 @@
 
   // Fuga: secondi di vantaggio sul gruppo dopo una risposta.
   // Le risposte rare fanno scappare; con le altre il gruppo recupera, tanto più quanto è comoda.
-  const GUADAGNO = { 50: 180, 35: 150, 20: 120 };
-  const DISTACCO_MASSIMO_DIETRO = 180;
+  const GUADAGNO = { 50: 90, 35: 60, 20: 30 };
+  const DISTACCO_MASSIMO_DIETRO = 90;
 
   function nuovoDistacco(distacco, { base, punti, scatto }) {
     const valida = punti > 0;
     if (valida && base >= 20) return distacco + GUADAGNO[base] * (scatto ? 2 : 1);
     // Chi è staccato e risponde bene rientra in gruppo.
     if (valida && distacco <= 0) return 0;
-    let recupero = 20; // "Facile"
-    if (!valida) recupero = Math.max(60, (distacco * 2) / 3); // sbagliata: due terzi
-    else if (base === 5) recupero = Math.max(40, distacco / 2); // "Comoda": metà
+    let recupero = 10; // "Facile"
+    if (!valida) recupero = Math.max(30, (distacco * 2) / 3); // sbagliata: due terzi
+    else if (base === 5) recupero = Math.max(20, distacco / 2); // "Comoda": metà
     const nuovo = Math.round((distacco - recupero) / 5) * 5;
     // Una risposta valida non fa mai finire dietro al gruppo.
     return Math.max(valida ? 0 : -DISTACCO_MASSIMO_DIETRO, nuovo);

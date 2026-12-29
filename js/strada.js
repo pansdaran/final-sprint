@@ -16,7 +16,6 @@
   const CORSIE = [56, 73, 91, 109, 127, 144];
   const COLONNE = 5;
   const PASSO_FILA = 30;
-  const FUORI_QUADRO = 120; // secondi di vantaggio oltre cui il gruppo non si vede più
 
   const morbido = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
   const limita = (t) => Math.min(1, Math.max(0, t));
@@ -36,18 +35,22 @@
     return { x: tu.x + lato * 24 + (fila % 2) * 5, y: tu.y + 22 + fila * 32 + (lato === 0 ? 16 : 0) };
   }
 
+  // L'allungo è il vantaggio preso con l'ultima fuga: serve a misurare quanto il gruppo ha ripreso.
+  const allungoDopo = (prima, ora, allungo) => (ora <= 0 ? 0 : ora > prima ? ora : allungo);
+
   // Dove stanno il giocatore e la testa del gruppo. La ripresa segue il giocatore:
-  // alto e basso sono i bordi visibili, il distacco è in secondi.
-  function inquadratura(distacco, { alto = 0, basso = 320 } = {}) {
+  // alto e basso sono i bordi visibili, distacco e allungo sono in secondi.
+  function inquadratura(distacco, { alto = 0, basso = 320 } = {}, allungo = distacco) {
     const altezzaGruppo = Math.ceil((ALTRI + RIVALI.length) / COLONNE) * PASSO_FILA;
     if (distacco > 0) {
       const tu = alto + 62;
+      // Appena scattati il gruppo è fuori quadro; rientra in proporzione a quanto recupera.
+      if (distacco >= allungo) return { tu, fronte: basso + 40 };
       const vicino = tu + 52; // gruppo appena dietro
-      const fuori = basso + 40; // gruppo sparito
-      return { tu, fronte: vicino + (fuori - vicino) * Math.min(1, distacco / FUORI_QUADRO) };
+      return { tu, fronte: vicino + (basso - 30 - vicino) * (distacco / allungo) };
     }
     if (distacco < 0) {
-      const separazione = 44 + 90 * Math.min(1, -distacco / 120);
+      const separazione = 44 + 90 * Math.min(1, -distacco / 90);
       const tu = basso - 40;
       return { tu, fronte: tu - separazione - (altezzaGruppo - PASSO_FILA) };
     }
@@ -198,7 +201,7 @@
     let scossa = 0;
     let lavagnaY = null;
     let arrivo = null; // volata finale in corso
-    let corrente = { distacco: 0, compagnia: 0, altri: ids.slice(1) };
+    let corrente = { distacco: 0, allungo: 0, compagnia: 0, altri: ids.slice(1) };
     let bordi_ = { alto: 0, basso: 320 };
     let misura = "";
     let quadro = null;
@@ -278,8 +281,8 @@
     }
 
     function disponi() {
-      const { distacco, compagnia, altri } = corrente;
-      const { tu, fronte } = inquadratura(distacco, bordi_);
+      const { distacco, allungo, compagnia, altri } = corrente;
+      const { tu, fronte } = inquadratura(distacco, bordi_, allungo);
       // A ruota stanno solo quelli che ci stanno prima della testa del gruppo.
       const posto = 3 * Math.max(0, Math.floor((fronte - tu - 24) / 32));
       // In fuga al massimo sei, così si vede il gruppo che rientra.
@@ -305,7 +308,7 @@
         lavagnaY = null;
         velocita = obiettivo = VELOCITA.piano;
         precedente = null;
-        corrente = { distacco: 0, compagnia: 0, altri: ids.slice(1).sort(() => casuale() - 0.5) };
+        corrente = { distacco: 0, allungo: 0, compagnia: 0, altri: ids.slice(1).sort(() => casuale() - 0.5) };
         misura = "";
         misuraQuadro();
         disponi();
@@ -318,7 +321,8 @@
         obiettivo = VELOCITA[nome];
       },
       aggiorna({ distacco, compagnia, foratura, testo }) {
-        corrente = { distacco, compagnia, altri: ids.slice(1).sort(() => casuale() - 0.5) };
+        const allungo = allungoDopo(corrente.distacco, distacco, corrente.allungo);
+        corrente = { distacco, allungo, compagnia, altri: ids.slice(1).sort(() => casuale() - 0.5) };
         misuraQuadro();
         disponi();
         if (foratura && !ridotto) scossa = 900;
@@ -335,7 +339,7 @@
         const meta = { ...piano.meta };
         const fine = { ...piano.fine };
         // Se si arriva davanti con il gruppo lontano, il gruppo resta fuori quadro.
-        const lontano = posizione <= 3 && corrente.distacco >= FUORI_QUADRO;
+        const lontano = posizione <= 3 && corrente.distacco > 0 && corrente.distacco >= corrente.allungo;
         ids.filter((id) => id.startsWith("a")).forEach((id, i) => {
           if (lontano) {
             meta[id] = fine[id] = inGruppo(i, bordi_.basso + 40);
@@ -378,7 +382,7 @@
     };
   }
 
-  const api = { inquadratura, pianoArrivo, creaStrada };
+  const api = { allungoDopo, inquadratura, pianoArrivo, creaStrada };
   if (typeof module !== "undefined") module.exports = api;
   else root.Strada = api;
 })(this);
