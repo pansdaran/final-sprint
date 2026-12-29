@@ -34,16 +34,30 @@
     let mazzo = [];
     let mazzi = 0;
     let scelte = [];
+    const usciti = new Set();
+    const chiave = (blocco) => blocco.map((d) => archivio.indexOf(d)).sort((a, b) => a - b).join();
     // Si ripercorre il calendario dal primo giorno.
     for (let giorno = numeroGiorno(data); giorno >= 0; giorno--) {
+      const ieri = scelte;
       scelte = mazzo.splice(0, quante);
       if (scelte.length < quante) {
         // Mazzo finito: se ne mescola uno nuovo, senza doppioni nella stessa giornata.
         const nuovo = mescola(archivio, casualeDa(++mazzi));
-        const presi = nuovo.filter((d) => !scelte.includes(d)).slice(0, quante - scelte.length);
+        // Prima quelle che ieri non c'erano.
+        const liberi = nuovo.filter((d) => !scelte.includes(d));
+        const presi = [...liberi.filter((d) => !ieri.includes(d)), ...liberi.filter((d) => ieri.includes(d))]
+          .slice(0, quante - scelte.length);
         scelte.push(...presi);
-        mazzo = nuovo.filter((d) => !presi.includes(d));
+        const resto = nuovo.filter((d) => !presi.includes(d));
+        // Quelle di oggi in fondo, così domani non tornano.
+        mazzo = [...resto.filter((d) => !scelte.includes(d)), ...resto.filter((d) => scelte.includes(d))];
       }
+      // Mai un blocco già uscito: si scambia una domanda con una del mazzo.
+      for (let k = 0; k < mazzo.length && usciti.has(chiave(scelte)); k++) {
+        if (ieri.includes(mazzo[k]) || scelte.includes(mazzo[k])) continue;
+        [scelte[quante - 1], mazzo[k]] = [mazzo[k], scelte[quante - 1]];
+      }
+      usciti.add(chiave(scelte));
     }
     return scelte;
   }

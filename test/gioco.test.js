@@ -346,3 +346,17 @@ test("calendario: le domande girano tutte alla pari", () => {
   // 90 giorni x 7 = 630 estrazioni: 21 a testa.
   assert.ok(Object.values(volte).every((n) => Math.abs(n - 21) <= 1), JSON.stringify(volte));
 });
+
+test("calendario: mai lo stesso blocco, né domande del giorno prima", () => {
+  const archivio = Array.from({ length: 18 }, (_, i) => `d${i + 1}`);
+  const visti = new Set();
+  let ieri = [];
+  for (let g = 0; g < 400; g++) {
+    const oggi = Calendario.domandeDelGiorno(archivio, new Date(2026, 11, 29 + g, 12));
+    assert.equal(new Set(oggi).size, 7);
+    assert.ok(!oggi.some((d) => ieri.includes(d)), `giorno ${g}: domande di ieri`);
+    visti.add([...oggi].sort().join());
+    ieri = oggi;
+  }
+  assert.equal(visti.size, 400);
+});

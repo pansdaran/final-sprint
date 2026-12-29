@@ -195,6 +195,7 @@
     e.preventDefault();
     $("nickname").blur();
     modo = MODI[e.submitter?.value] || FUGA;
+    if (leggi()) return apriPartenza(); // già giocato in un'altra scheda
     mostraRegole();
   });
 
@@ -202,10 +203,66 @@
   for (const posto of document.querySelectorAll(".secondi")) posto.textContent = DATI.secondiPerRisposta;
   for (const bottone of document.querySelectorAll(".cambia")) bottone.addEventListener("click", () => mostra("partenza"));
 
-  $("via").addEventListener("click", () => {
-    partita = Punteggio.creaPartita(DATI, NOTI);
-    domande = Calendario.domandeDelGiorno(DATI.domande, new Date(), totale);
-    indice = 0;
+  // ---- Una partita al giorno ----
+  // La partita di oggi resta salvata sul dispositivo: chi ricarica la pagina la ritrova.
+  const CHIAVE = "final-sprint:partita";
+  let memoria = null; // se il browser non permette di salvare
+  let giorno = ""; // il giorno della partita in corso
+
+  function oggi() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
+  function leggi() {
+    let salvata = memoria;
+    try {
+      salvata = JSON.parse(localStorage.getItem(CHIAVE)) || memoria;
+    } catch {}
+    return salvata?.giorno === oggi() ? salvata : null;
+  }
+
+  // aperta: c'è una domanda sullo schermo ancora senza risposta.
+  function salva(aperta) {
+    memoria = {
+      giorno,
+      aperta,
+      modo: modo.id,
+      nickname: $("nickname").value.trim(),
+      domande: domande.map((d) => d.id),
+      risposte: partita.risposte,
+    };
+    try {
+      localStorage.setItem(CHIAVE, JSON.stringify(memoria));
+    } catch {}
+  }
+
+  const finita = () => partita.risposte.length >= totale || (modo === ELIMINAZIONE && stato().eliminato);
+
+  // La schermata iniziale dipende da cosa si è già giocato oggi.
+  function apriPartenza() {
+    const salvata = leggi();
+    const scelte = salvata?.domande.map((id) => DATI.domande.find((d) => d.id === id));
+    const valida = scelte?.every(Boolean);
+    $("modulo-partenza").hidden = Boolean(valida);
+    $("ripresa").hidden = !valida;
+    if (!valida) return mostra("partenza");
+
+    giorno = salvata.giorno;
+    modo = MODI[salvata.modo] || FUGA;
+    domande = scelte;
+    $("nickname").value = salvata.nickname;
+    partita = Punteggio.creaPartita(DATI, NOTI, salvata.risposte);
+    // La domanda lasciata aperta è stata vista: vale zero.
+    if (salvata.aperta && !finita()) {
+      partita.tempoScaduto(domande[partita.risposte.length].id);
+      salva(false);
+    }
+    if (finita()) return mostraRisultato();
+    mostra("partenza");
+  }
+
+  function preparaGara() {
     mostra("gara");
     corsa += 1;
     $("gara").dataset.modo = modo.id;
@@ -215,7 +272,43 @@
       $(gara.svg).toggleAttribute("hidden", gara !== modo);
     }
     modo.palco.reset();
+  }
+
+  $("via").addEventListener("click", () => {
+    if (leggi()) return apriPartenza();
+    giorno = oggi();
+    partita = Punteggio.creaPartita(DATI, NOTI);
+    domande = Calendario.domandeDelGiorno(DATI.domande, new Date(), totale);
+    indice = 0;
+    preparaGara();
     iniziaGiro();
+  });
+
+  $("riprendi").addEventListener("click", () => {
+    if (giorno !== oggi()) return apriPartenza();
+    preparaGara();
+    indice = partita.risposte.length;
+    // Si riporta la corsa dov'era.
+    if (modo === FUGA) {
+      strada.aggiorna({ distacco: partita.distacco, compagnia: 0, foratura: false, testo: Punteggio.formattaDistacco(partita.distacco) });
+    } else {
+      let punti = 0;
+      partita.risposte.forEach((r, i) => {
+        punti += r.punti;
+        const taglio = Boolean(Punteggio.SOGLIE_ELIMINAZIONE[i + 1]);
+        pista.giro({
+          esce: taglio ? "avversario" : null,
+          posto: Punteggio.postoInFila(Punteggio.obiettivoGiro(i + 2, punti), punti, pista.ordine.length - (taglio ? 1 : 0)),
+        });
+        pista.salta();
+      });
+    }
+    iniziaGiro();
+  });
+
+  // Il giorno dopo, la pagina rimasta aperta si aggiorna da sola.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && giorno && giorno !== oggi() && $("gara").hidden) location.reload();
   });
 
   // ---- Gara ----
@@ -244,6 +337,7 @@
     $("domanda").textContent = domande[indice].testo;
     $("avviso").textContent = "";
     fase = "domanda";
+    salva(true);
     $("cartellino").hidden = true;
     $("quesito").hidden = false;
     modo.palco.salta();
@@ -331,6 +425,7 @@
   function chiudiGiro(risposta, titolo, dettaglio) {
     clearInterval(orologio);
     fase = "cartellino";
+    salva(false);
     $("risposta").blur();
     $("risposta").disabled = true;
     $("sprint").disabled = true;
@@ -431,8 +526,6 @@
     }
   });
 
-  $("rigioca").addEventListener("click", mostraRegole);
-
   // ---- Tastiera del telefono ----
   // L'altezza segue lo spazio visibile: la pista si rimpicciolisce mentre si scrive.
   if (window.visualViewport) {
@@ -445,4 +538,6 @@
     window.visualViewport.addEventListener("resize", adatta);
     adatta();
   }
+
+  apriPartenza();
 })();

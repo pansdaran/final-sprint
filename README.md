@@ -13,6 +13,10 @@ Due gare: La Fuga (tappa in linea) ed Eliminazione (su pista).
 
 ## Le domande del giorno
 - Ogni giorno si giocano sette domande dell'archivio, uguali per tutti (conta la data di chi gioca).
+- Una sola partita al giorno, in una delle due gare. Resta salvata nel browser (`localStorage`):
+  chi ricarica ritrova il risultato, o riprende la gara perdendo la domanda aperta. Per provare
+  più volte basta una finestra anonima.
+- Lo stesso blocco di sette domande non esce due volte, finché l'archivio non cambia.
 - Una domanda non torna finché l'archivio non è stato usato tutto. Con sole sette, si giocano sempre
   quelle, in ordine diverso. Aggiungerne rimescola il calendario.
 

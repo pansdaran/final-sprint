@@ -36,7 +36,12 @@
         <input id="nickname" type="text" maxlength="20" autocomplete="off" enterkeyhint="go">
         <button type="submit" class="modalita" value="fuga">La Fuga<small>Tappa in linea: scappa dal gruppo</small></button>
         <button type="submit" class="modalita" value="eliminazione">Eliminazione<small>Su pista: a ogni giro esce l'ultimo</small></button>
+        <p class="nota">Una sola partita al giorno: scegli la tua gara.</p>
       </form>
+      <div id="ripresa" hidden>
+        <p class="nota">Hai lasciato a metà la gara di oggi. La domanda che era aperta vale zero.</p>
+        <button id="riprendi" type="button">Riprendi la gara</button>
+      </div>
     </section>
 
     <section id="regole" class="schermata centrata" hidden>
@@ -116,12 +121,11 @@
       <p id="esito-nome" class="nota"></p>
       <h2 id="esito-posto" class="titolo"></h2>
       <p id="esito-punti" class="esito-punti"></p>
+      <p class="nota">Torna domani per un nuovo blocco di sette domande.</p>
       <ol id="riepilogo"></ol>
       <button id="condividi" type="button">Condividi</button>
       <p id="condividi-stato" class="nota" role="status"></p>
       <pre id="condividi-testo" hidden></pre>
-      <button id="rigioca" type="button" class="secondario">Rigioca</button>
-      <button type="button" class="secondario cambia">Cambia gara</button>
     </section>
   </main>
 

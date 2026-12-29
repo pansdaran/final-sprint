@@ -103,12 +103,19 @@
     return `Final Sprint · ${gara}: ${posto}° posto, ${punti} punti 🚴\n${quadrati}${stato?.eliminato ? "❌" : ""}`;
   }
 
-  function creaPartita(dati, noti) {
+  // salvate: le risposte già date, per riprendere una partita interrotta.
+  function creaPartita(dati, noti, salvate = []) {
     const riconosci = creaRiconoscitore(dati, noti);
     const usati = new Set();
     const risposte = [];
     let punti = 0;
     let scattoUsato = false;
+    for (const r of salvate) {
+      risposte.push({ ...r });
+      punti += r.punti;
+      if (r.nome) usati.add(r.nome);
+      if (r.scatto) scattoUsato = true;
+    }
 
     // base: punti della fascia; valore: quelli assegnati (diversi solo con lo scatto).
     function chiudi(idDomanda, scritto, nome, base, scatta) {

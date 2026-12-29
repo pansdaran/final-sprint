@@ -81,7 +81,8 @@ h1.titolo { text-shadow: 5px 5px 0 var(--giocatore); }
 .maglie i:nth-child(6) { background: var(--giocatore); }
 
 form, .centrata > ul, .centrata > ol, .centrata > button { width: 100%; max-width: 420px; }
-#modulo-partenza { display: flex; flex-direction: column; gap: 10px; }
+#modulo-partenza, #ripresa { display: flex; flex-direction: column; gap: 10px; }
+#ripresa { width: 100%; max-width: 420px; }
 label { font-weight: 600; }
 
 input {
