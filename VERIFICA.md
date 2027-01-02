@@ -114,3 +114,17 @@ delle tabelle: **le fasce sono da rivedere**.
   2007 (Gárate dopo Bertagnolli) e 2009 (Kreuziger dopo Barredo).
 - D18: contano le vittorie, anche ripetute, di Sanremo, Fiandre, Roubaix, Liegi e Lombardia
   (comprese le femminili) dal 2000 al 2026.
+
+## D19–D20 (2 gennaio 2027)
+Fasce approvate dall'autore.
+
+**D19 Jumbo-Visma 2023** (29 uomini, 16 donne; esclusa la squadra di sviluppo).
+Fonte: Wikidata (Q115205946, Q115644011). Uomini confrontati con il profilo squadra di Cyclingnews
+(letto dai risultati di ricerca); per le donne il secondo riscontro copre solo numero e parte dei nomi.
+
+**D20 Italiani vincitori di tappa al Tour** (114 uomini, 8 donne).
+- Uomini: tabelle delle tappe di Wikipedia it, edizioni 1903–2026. Wikidata non aggiunge altri italiani.
+- Donne (Tour femminile e Grande Boucle 1984–2009; nessuna vittoria dal 2022): biografie di
+  Wikipedia it. **Fonte unica, elenco forse incompleto.**
+- Escluse le tappe 2008 di Riccò e Piepoli (riassegnate). Esclusi per nazionalità Sciandri,
+  Puppo e Lauredi.

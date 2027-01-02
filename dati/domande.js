@@ -642,9 +642,91 @@
           ],
         }
       },
+      {
+        id: "d19",
+        breve: "Jumbo-Visma 2023",
+        tipo: "corridore",
+        testo: "Nomina un corridore o una corridora della Jumbo-Visma nel 2023 (squadra maschile o femminile)",
+        risposte: {
+          5: [
+            "Jonas Vingegaard", "Wout van Aert", "Primož Roglič", "Marianne Vos"
+          ],
+          10: [
+            "Sepp Kuss", "Christophe Laporte", "Dylan van Baarle", "Edoardo Affini"
+          ],
+          20: [
+            "Steven Kruijswijk", "Tiesj Benoot", "Olav Kooij", "Wilco Kelderman",
+            "Robert Gesink", "Rohan Dennis", "Tobias Foss"
+          ],
+          35: [
+            "Jan Tratnik", "Attila Valter", "Koen Bouwman", "Sam Oomen",
+            "Nathan Van Hooydonck", "Fem van Empel", "Riejanne Markus", "Anna Henderson"
+          ],
+          50: [
+            "Thomas Gloag", "Tim van Dijke", "Mick van Dijke", "Gijs Leemreize",
+            "Milan Vader", "Michel Hessmann", "Lennard Hofstede", "Timo Roosen",
+            "Jos van Emden", "Tosh Van der Sande", "Coryn Rivera", "Karlijn Swinkels",
+            "Eva van Agt", "Carlijn Achtereekte", "Teuntje Beekhuis", "Kim Cadzow",
+            "Amber Kraak", "Maud Oudeman", "Rosita Reijnhout", "Linda Riedmann",
+            "Noemi Rüegg", "Nienke Veenhoven"
+          ],
+        }
+      },
+      {
+        id: "d20",
+        breve: "Tappe italiane al Tour",
+        tipo: "corridore",
+        testo: "Nomina un italiano o un'italiana che ha vinto una tappa al Tour de France",
+        risposte: {
+          5: [
+            "Fausto Coppi", "Gino Bartali", "Marco Pantani", "Vincenzo Nibali",
+            "Mario Cipollini"
+          ],
+          10: [
+            "Felice Gimondi", "Gianni Bugno", "Claudio Chiappucci", "Francesco Moser",
+            "Alessandro Petacchi", "Paolo Bettini", "Ivan Basso", "Elia Viviani",
+            "Matteo Trentin", "Fabio Aru", "Jonathan Milan"
+          ],
+          20: [
+            "Ottavio Bottecchia", "Alfredo Binda", "Fiorenzo Magni", "Gastone Nencini",
+            "Franco Bitossi", "Moreno Argentin", "Gilberto Simoni", "Paolo Savoldelli",
+            "Filippo Pozzato", "Daniele Bennati", "Guido Bontempi", "Maria Canins"
+          ],
+          35: [
+            "Learco Guerra", "Raffaele Di Paco", "Nino Defilippis", "Ercole Baldini",
+            "Marino Basso", "Michele Dancelli", "Italo Zilioli", "Giovanni Battaglin",
+            "Wladimiro Panizza", "Massimo Ghirotto", "Franco Chioccioli", "Fabio Baldato",
+            "Gianluca Bortolami", "Nicola Minali", "Giuseppe Guerini",
+            "Salvatore Commesso", "Dario Frigo", "Daniele Nardello", "Fabiana Luperini"
+          ],
+          50: [
+            "Ernesto Azzini", "Vincenzo Borgarello", "Giovanni Micheletto",
+            "Luigi Lucotti", "Federico Gay", "Giovanni Brunero", "Bartolomeo Aymo",
+            "Fabio Battesini", "Eugenio Gestri", "Antonio Pesenti", "Michele Orecchia",
+            "Francesco Camusso", "Giuseppe Martano", "Adriano Vignoli", "Ettore Meini",
+            "Vasco Bergamaschi", "Ambrogio Morelli", "Walter Generati", "Jules Rossi",
+            "Glauco Servadei", "Aldo Ronconi", "Fermo Camellini", "Giuseppe Tacca",
+            "Vincenzo Rossello", "Gino Sciardis", "Giovanni Corrieri", "Adolfo Leoni",
+            "Alfredo Pasotti", "Serafino Biagioni", "Livio Isotti", "Alessandro Fantini",
+            "Luciano Pezzi", "Arrigo Padovan", "Pierino Baffi", "Vito Favero",
+            "Dino Bruni", "Graziano Battistini", "Guido Carlesi", "Imerio Massignan",
+            "Mario Minieri", "Antonio Bailetti", "Rino Benedetti", "Adriano Durante",
+            "Giuseppe Fezzardi", "Tommaso De Prà", "Marcello Mugnaini", "Primo Mori",
+            "Pietro Guerra", "Mauro Simonetti", "Luciano Armani", "Ercole Gualazzini",
+            "Giacinto Santambrogio", "Aldo Parecchini", "Serge Parsani",
+            "Riccardo Magrini", "Valerio Tebaldi", "Giovanni Fidanza", "Bruno Cenghialta",
+            "Marco Lietti", "Fabio Roscioli", "Eros Poli", "Roberto Conti",
+            "Massimo Podenzana", "Mario Traversoni", "Rodolfo Massi", "Gianpaolo Mondini",
+            "Stefano Zanini", "Lorenzo Bernucci", "Matteo Tosatto", "Roberta Bonanomi",
+            "Alessandra Cappellotto", "Valeria Cappellotto", "Gabriella Pregnolato",
+            "Sigrid Corneo", "Michela Fanini"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Thomas Gloag": ["Tom Gloag", "Gloag"],
       "Jaroslav Popovyč": ["Popovych", "Yaroslav Popovych"],
       "Vasil' Kiryenka": ["Kiryienka", "Vasil Kiryienka"],
       "Serhij Hončar": ["Gontchar", "Gonchar", "Honchar"],
