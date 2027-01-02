@@ -52,7 +52,7 @@
       for (const nome of nomi) {
         const altri = alias[nome] || [];
         const voce = { nome, punti: Number(punti), interi: [], cognomi: [], iniziali: [] };
-        if (domanda.tipo === "citta") {
+        if (domanda.tipo !== "corridore") {
           voce.interi = [nome, ...altri].map(chiave);
         } else {
           const { proprio, cognome } = separa(nome);
@@ -124,6 +124,14 @@
       return { nome: citta.vicine[0].nome, punti: citta.vicine[0].punti };
     }
 
+    // Squadre: vale il nome intero (o un alias), con un refuso se non è ambiguo.
+    function riconosciSquadra(voci, testo) {
+      const k = compatta(testo);
+      let trovate = voci.filter((v) => v.interi.some((c) => c.k === k));
+      if (!trovate.length) trovate = piuVicine(voci, testo).vicine;
+      return trovate.length === 1 ? { nome: trovate[0].nome, punti: trovate[0].punti } : null;
+    }
+
     function riconosciCorridore(voci, testo) {
       const k = compatta(testo);
       const passaggi = [
@@ -152,9 +160,8 @@
       const domanda = domande.get(idDomanda);
       if (!domanda) throw new Error(`Domanda sconosciuta: ${idDomanda}`);
       if (!compatta(testo)) return null;
-      return domanda.tipo === "citta"
-        ? riconosciCitta(domanda.voci, testo)
-        : riconosciCorridore(domanda.voci, testo);
+      const riconosciTipo = { citta: riconosciCitta, squadra: riconosciSquadra, corridore: riconosciCorridore };
+      return riconosciTipo[domanda.tipo](domanda.voci, testo);
     };
   }
 

@@ -128,3 +128,16 @@ Fonte: Wikidata (Q115205946, Q115644011). Uomini confrontati con il profilo squa
   Wikipedia it. **Fonte unica, elenco forse incompleto.**
 - Escluse le tappe 2008 di Riccò e Piepoli (riassegnate). Esclusi per nazionalità Sciandri,
   Puppo e Lauredi.
+
+## D21–D26 (2 gennaio 2027)
+Fasce approvate dall'autore.
+
+- **D21–D23 rose (Saeco 2004, US Postal 2003, Gerolsteiner 2006):** biografie di Wikipedia it, stagisti
+  inclusi. Saeco: riscontro parziale su Cyclingnews. US Postal: aggiunti Kluck (Wikidata), Labbe e
+  Ventura (VeloNews); escluso Roland Green (solo Cyclingnews). Gerolsteiner: concorda con Wikidata.
+- **D24 squadre di Rebellin:** Wikipedia it e Wikidata. Unite GB-MG e MG-Technogym, escluse le giovanili.
+- **D25 tappe nei tre Grandi Giri:** calcolata dalle tabelle di tappa di Wikipedia it. **Fonte unica.**
+  Donne: Vos, Vollering, Kopecky (Tour dal 2022). Escluse le cronosquadre.
+- **D26 italiani con tappe alla Vuelta:** tabelle di tappa di Wikipedia it; Wikidata conferma solo una
+  parte (63 nomi). Vuelta Femenina dal 2023, esclusa la Challenge by La Vuelta. Escluso Trenti (USA).
+  Da controllare Deledda (poi naturalizzato francese).

@@ -115,7 +115,7 @@ test("integrità del file dati", () => {
     const elenco = Object.values(d.risposte).flat();
     assert.equal(new Set(elenco).size, elenco.length, `doppioni in ${d.id}`);
     assert.ok(elenco.length >= 8, `${d.id} ha meno di 8 risposte`);
-    assert.ok(d.breve && d.testo && ["corridore", "citta"].includes(d.tipo), `${d.id} incompleta`);
+    assert.ok(d.breve && d.testo && ["corridore", "citta", "squadra"].includes(d.tipo), `${d.id} incompleta`);
     assert.ok(d.risposte[50].length, `${d.id} senza risposte da 50`);
     for (const punti of Object.keys(d.risposte)) assert.ok(P.fascia(Number(punti)), `${d.id}: fascia ${punti}`);
     elenco.forEach((n) => nomi.add(n));
@@ -359,4 +359,12 @@ test("calendario: mai lo stesso blocco, né domande del giorno prima", () => {
     ieri = oggi;
   }
   assert.equal(visti.size, 400);
+});
+
+test("squadre: nome intero, alias e refusi", () => {
+  const riconosci = creaRiconoscitore(DATI, NOTI);
+  assert.equal(riconosci("d24", "gerolsteiner").punti, 5);
+  assert.equal(riconosci("d24", "FDJ").nome, "Française des Jeux");
+  assert.equal(riconosci("d24", "Liquigass").nome, "Liquigas");
+  assert.equal(riconosci("d24", "Mapei"), null);
 });

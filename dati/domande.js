@@ -723,9 +723,226 @@
           ],
         }
       },
+      {
+        id: "d21",
+        breve: "Saeco 2004",
+        tipo: "corridore",
+        testo: "Nomina un corridore della Saeco nel 2004",
+        risposte: {
+          5: [
+            "Damiano Cunego", "Gilberto Simoni"
+          ],
+          10: [
+            "Danilo Di Luca"
+          ],
+          20: [
+            "Mirko Celestino", "Salvatore Commesso", "Eddy Mazzoleni", "Dario Pieri"
+          ],
+          35: [
+            "Paolo Fornaciari", "Leonardo Bertagnolli", "Evgenij Petrov",
+            "Gorazd Štangelj", "Sylwester Szmyd", "Alessandro Spezialetti",
+            "Jörg Ludewig"
+          ],
+          50: [
+            "Andrea Tonti", "David Loosli", "Andreas Matzbacher", "Antonio Bucciero",
+            "Enrico Franzoi", "Gabriele Balducci", "Giosuè Bonomi", "Gerrit Glomser",
+            "Gene Bates", "Marius Sabaliauskas", "Nicola Gavazzi", "Stefano Casagranda"
+          ],
+        }
+      },
+      {
+        id: "d22",
+        breve: "US Postal 2003",
+        tipo: "corridore",
+        testo: "Nomina un corridore della US Postal nel 2003",
+        risposte: {
+          5: [
+            "Lance Armstrong"
+          ],
+          10: [
+            "George Hincapie", "Floyd Landis", "Roberto Heras"
+          ],
+          20: [
+            "Vjačeslav Ekimov", "David Zabriskie", "Christian Vande Velde",
+            "Manuel Beltrán"
+          ],
+          35: [
+            "José Luis Rubiera", "Víctor Hugo Peña", "Michael Barry", "Pavel Padrnos",
+            "Steffen Kjærgaard"
+          ],
+          50: [
+            "Benoît Joachim", "Antonio Cruz", "Gennadij Michajlov", "Max van Heeswijk",
+            "Matthew White", "Damon Kluck", "Kenny Labbe", "Robbie Ventura"
+          ],
+        }
+      },
+      {
+        id: "d23",
+        breve: "Gerolsteiner 2006",
+        tipo: "corridore",
+        testo: "Nomina un corridore della Gerolsteiner nel 2006",
+        risposte: {
+          5: [
+            "Davide Rebellin"
+          ],
+          10: [
+            "Levi Leipheimer", "Stefan Schumacher", "Heinrich Haussler"
+          ],
+          20: [
+            "Georg Totschnig", "Fabian Wegmann", "Robert Förster", "Markus Fothen"
+          ],
+          35: [
+            "Markus Zberg", "Beat Zberg", "Michael Rich", "Sebastian Lang", "David Kopp",
+            "Peter Wrolich", "Johannes Fröhlinger"
+          ],
+          50: [
+            "Andrea Moletta", "Frank Høj", "Matthias Russ", "Marcel Strauss",
+            "René Haselbacher", "Thomas Fothen", "Sven Krauß", "Ronny Scholz",
+            "Sven Montgomery", "Torsten Hiekmann", "Volker Ordowski"
+          ],
+        }
+      },
+      {
+        id: "d24",
+        breve: "Squadre di Rebellin",
+        tipo: "squadra",
+        testo: "Nomina una squadra in cui ha militato Davide Rebellin",
+        risposte: {
+          5: [
+            "Gerolsteiner"
+          ],
+          10: [
+            "Polti"
+          ],
+          20: [
+            "Liquigas", "Française des Jeux", "CCC"
+          ],
+          35: [
+            "GB-MG Maglificio", "Diquigiovanni", "Miche"
+          ],
+          50: [
+            "Meridiana", "Kuwait-Cartucho", "Sovac", "Work Service"
+          ],
+        }
+      },
+      {
+        id: "d25",
+        breve: "Tre Grandi Giri",
+        tipo: "corridore",
+        testo: "Nomina un corridore o una corridora che ha vinto una tappa in tutti e tre i Grandi Giri",
+        risposte: {
+          5: [
+            "Eddy Merckx", "Mario Cipollini", "Vincenzo Nibali", "Tadej Pogačar",
+            "Mark Cavendish"
+          ],
+          10: [
+            "Felice Gimondi", "Bernard Hinault", "Jacques Anquetil", "Francesco Moser",
+            "Alessandro Petacchi", "Alejandro Valverde", "Peter Sagan", "Chris Froome",
+            "Wout van Aert", "Jonas Vingegaard", "Primož Roglič", "Remco Evenepoel",
+            "Marianne Vos"
+          ],
+          20: [
+            "Fiorenzo Magni", "Gianni Bugno", "Laurent Jalabert", "Paolo Bettini",
+            "Gilberto Simoni", "Julian Alaphilippe", "Philippe Gilbert", "André Greipel",
+            "Marcel Kittel", "Nairo Quintana", "Tom Dumoulin", "Egan Bernal",
+            "Richard Carapaz", "Elia Viviani", "Fabio Aru", "Mads Pedersen",
+            "Thor Hushovd", "Rik Van Looy", "Federico Bahamontes", "Demi Vollering",
+            "Lotte Kopecky"
+          ],
+          35: [
+            "Hugo Koblet", "Rik Van Steenbergen", "Miguel Poblet", "Nino Defilippis",
+            "Rudi Altig", "Freddy Maertens", "Lucien Van Impe", "Laurent Fignon",
+            "Giovanni Battaglin", "Guido Bontempi", "Tony Rominger", "Alex Zülle",
+            "Joaquim Rodríguez", "Marino Basso", "Walter Godefroot", "Daniele Bennati",
+            "Matteo Trentin", "Caleb Ewan", "Michael Matthews", "Simon Yates",
+            "Denis Menchov", "Rigoberto Urán", "Thibaut Pinot", "Sepp Kuss",
+            "Luis Herrera"
+          ],
+          50: [
+            "Massimo Ghirotto", "Magnus Cort Nielsen", "Tim Wellens", "Marino Lejarreta",
+            "Charly Mottet", "Vicente López Carril", "Aitor González", "Kaden Groves",
+            "Bernardo Ruiz", "Ben O'Connor", "David Millar", "Rino Benedetti",
+            "David Zabriskie", "Guido Carlesi", "Ion Izagirre", "Laudelino Cubino",
+            "Tyler Hamilton", "Matej Mohorič", "Daniel Martin", "Erik Breukink",
+            "Fabio Baldato", "Marcel Wüst", "Ján Svorada", "Serhij Ušakov",
+            "Eddy Planckaert", "Rik Van Linden", "Thierry Marie", "Nicola Minali",
+            "Simon Gerrans", "Robert Millar", "Lennard Kämna", "José Manuel Fuente",
+            "Gerben Karstens", "Jean-François Bernard", "Guido Reybrouck",
+            "Michel Pollentier", "Jeroen Blijlevens", "Pierino Baffi", "Julio Jiménez",
+            "Jean Stablinski", "Juan Manuel Gárate", "Dietrich Thurau", "Oliverio Rincón",
+            "Jean-Paul van Poppel", "Miguel María Lasa", "Pablo Lastras", "Tyler Farrar",
+            "Thomas De Gendt", "Seamus Elliott", "Jesper Skibby", "Ercole Gualazzini",
+            "Sam Bennett", "Rohan Dennis", "John Degenkolb"
+          ],
+        }
+      },
+      {
+        id: "d26",
+        breve: "Tappe italiane alla Vuelta",
+        tipo: "corridore",
+        testo: "Nomina un italiano o un'italiana che ha vinto una tappa alla Vuelta a España",
+        risposte: {
+          5: [
+            "Vincenzo Nibali", "Mario Cipollini", "Alessandro Petacchi"
+          ],
+          10: [
+            "Felice Gimondi", "Francesco Moser", "Giuseppe Saronni", "Paolo Bettini",
+            "Fabio Aru", "Elia Viviani", "Filippo Ganna", "Damiano Cunego",
+            "Matteo Trentin"
+          ],
+          20: [
+            "Fiorenzo Magni", "Gianni Bugno", "Gilberto Simoni", "Danilo Di Luca",
+            "Daniele Bennati", "Marino Basso", "Guido Bontempi", "Alessandro Ballan",
+            "Giovanni Battaglin", "Roberto Visentini", "Gianbattista Baronchelli",
+            "Damiano Caruso", "Giulio Pellizzari"
+          ],
+          35: [
+            "Nino Defilippis", "Pierino Baffi", "Angelo Conterno", "Leonardo Piepoli",
+            "Luca Paolini", "Alessandro De Marchi", "Dario Cataldo", "Massimo Ghirotto",
+            "Silvio Martinello", "Nicola Minali", "Fabio Baldato", "Giovanni Lombardi",
+            "Daniele Nardello", "Gianluca Brambilla", "Alberto Dainese", "Valerio Conti",
+            "Paolo Rosola"
+          ],
+          50: [
+            "Edoardo Molinar", "Antonio Bertola", "Pierre Brambilla", "Celestino Camilla",
+            "Adolphe Deledda", "Félix Adriano", "Bruno Bertolucci", "Roberto Vercellone",
+            "Umberto Drei", "Alighiero Ridolfi", "Antonio Uliana", "Donato Piazza",
+            "Giancarlo Astrua", "Rino Benedetti", "Bruno Tognaccini", "Mario Baroni",
+            "Guido Carlesi", "Nino Assirelli", "Ernesto Bono", "Bruno Sivilotti",
+            "Enzo Pretolani", "Mario Zanin", "Tommaso De Prà", "Pietro Guerra",
+            "Felice Salina", "Luigi Sgarbozza", "Ercole Gualazzini", "Giuseppe Perletto",
+            "Salvatore Maccali", "Giuseppe Martinelli", "Alfredo Chinetti",
+            "Giuseppe Petito", "Orlando Maini", "Palmiro Masciarelli", "Roberto Pagnin",
+            "Ettore Pastorelli", "Stefano Allocchio", "Enrico Zaina", "Endrio Leoni",
+            "Simone Biasci", "Alessio Di Basco", "Giuseppe Calcaterra",
+            "Gianluca Pianegonda", "Adriano Baffi", "Biagio Conte",
+            "Marco Antonio Di Renzo", "Mariano Piccoli", "Fabrizio Guidi",
+            "Fabio Roscioli", "Cristian Moreni", "Paolo Bossoni", "Davide Bramati",
+            "Filippo Simeoni", "Guido Trentin", "Angelo Furlan", "Leonardo Bertagnolli",
+            "Francesco Gavazzi", "Daniele Ratto", "Adriano Malori", "Kristian Sbaragli",
+            "Gaia Realini"
+          ],
+        }
+      },
     ],
 
     alias: {
+      "Gennadij Michajlov": ["Guennadi Mikhailov", "Gennady Mikhaylov", "Mikhailov", "Mikhaylov"],
+      "Antonio Cruz": ["Tony Cruz"],
+      "Evgenij Petrov": ["Evgeni Petrov", "Yevgeni Petrov"],
+      "Serhij Ušakov": ["Sergei Outschakov", "Ushakov", "Uschakov"],
+      "Gerolsteiner": ["Team Gerolsteiner"],
+      "Polti": ["Team Polti"],
+      "Liquigas": ["Liquigas-Pata"],
+      "Française des Jeux": ["FDJ", "La Française des Jeux", "FDJeux"],
+      "CCC": ["CCC Polsat", "CCC Sprandi", "CCC Sprandi Polkowice", "CCC Polsat Polkowice"],
+      "GB-MG Maglificio": ["GB-MG", "GB", "MG", "MG Maglificio", "MG-Technogym", "MG Boys"],
+      "Diquigiovanni": ["Androni", "Androni Giocattoli", "Serramenti Diquigiovanni", "Diquigiovanni-Androni"],
+      "Miche": ["Miche-Guerciotti"],
+      "Meridiana": ["Meridiana-Kamen"],
+      "Kuwait-Cartucho": ["Kuwait", "Kuwait-Cartucho.es"],
+      "Sovac": ["Sovac-Natura4Ever", "Natura4Ever"],
+      "Work Service": ["Work Service Vitalcare", "Work Service Vitalcare Vega"],
       "Thomas Gloag": ["Tom Gloag", "Gloag"],
       "Jaroslav Popovyč": ["Popovych", "Yaroslav Popovych"],
       "Vasil' Kiryenka": ["Kiryienka", "Vasil Kiryienka"],

@@ -197,7 +197,7 @@
     "Zinaida Stahurskaja", "Zul'fija Zabirova", "Álvaro Pino", "Ángel Arroyo",
     "Ángel Casero", "Édouard Wattelier", "Éloi Meulenberg", "Émile Georget", "Émile Idée",
     "Émile Masson Jr.", "Émile Masson Sr.", "Éric Caritoux", "Óscar Freire", "Óscar Pereiro",
-    "Óscar Sevilla", "Óscar Vargas"
+    "Óscar Sevilla", "Óscar Vargas", "Guido Trenti"
   ];
 
   if (typeof module !== "undefined") module.exports = NOTI;
